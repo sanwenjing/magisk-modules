@@ -13,6 +13,23 @@
 
 各模块的详细说明、配置项和排错，见 `modules/<模块名>/README.md`。
 
+## 下载
+
+每个模块按自己的版本单独发 Release，tag 名与 zip 文件名一致：
+
+**https://github.com/sanwenjing/magisk-modules/releases**
+
+| 模块 | tag | 直链 |
+| --- | --- | --- |
+| 开机自启动无线调试 | `adb_wifi-v1.0.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/adb_wifi-v1.0.0) |
+| USB RNDIS Auto | `usb-rndis-auto-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.1) |
+| 充电阈值 | `charge-limit-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.0) |
+| OTG 供电 | `otg-power-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.1) |
+| 自动开热点 | `auto-hotspot-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.0) |
+| 电量保持 | `battery-hold-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/battery-hold-v1.0) |
+
+仓库根目录的 zip 和 release 里挂的是同一份文件，两边都能下。
+
 ## 模块一：开机自启动无线调试（adb_wifi.zip）
 
 模块 id `adbwifi`，作者 sanwenjing@163.com。
@@ -93,6 +110,24 @@ pwsh -File tools/build.ps1
 - 脚本里不要用 `local`、数组，Android 的 mksh 不支持。
 - 所有日志写 `/data/adb/<模块名>.log`，方便 `tail -f`。
 - 守护进程要写 pid 文件做单实例保护。
+
+## 发布一个新版本
+
+以 `charge-limit` 从 v1.0 升到 v1.1 为例：
+
+1. 改 `modules/charge-limit/module.prop` 里的 `version=v1.1`、`versionCode=2`
+2. `pwsh -File tools/build.ps1` 生成 `charge-limit-v1.1.zip`
+3. `git add -A && git commit -m "charge-limit v1.1: ..."`（钩子会把新 zip 同步到 NAS）
+4. `git push`，然后按 zip 名打 tag 并推送：
+
+```powershell
+git tag charge-limit-v1.1
+git push origin charge-limit-v1.1
+```
+
+5. 在 GitHub 上基于该 tag 新建 Release，把 `charge-limit-v1.1.zip` 拖进去
+
+tag 名统一用「目录名-版本号」，和 zip 文件名保持一致；旧版本的 tag 和 Release 保留不动，方便回退。
 
 ## 提交时自动同步到 NAS
 
