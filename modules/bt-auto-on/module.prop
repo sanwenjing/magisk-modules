@@ -1,0 +1,6 @@
+id=bt_auto_on
+name=开机自动开蓝牙
+version=v1.3
+versionCode=5
+author=sanwenjing
+description=开机后检查蓝牙状态，若没有自动开启就自己把它打开（部分机型开机蓝牙不启动）。只在“系统记得该开、实际没开”时动手；你主动关掉蓝牙不会被强行打开。配置文件 /data/adb/bt-auto-on.conf，日志 /data/adb/bt-auto-on.log。
