@@ -1,0 +1,24 @@
+# 充电阈值配置
+# 修改后重启生效（或执行 su -c 'kill $(cat /data/adb/charge-limit.pid)' 后再由 service.sh 拉起）
+
+# 1=启用 0=停用
+ENABLE=1
+
+# 充到这个百分比就停止充电
+UPPER=80
+
+# 掉到这个百分比（或以下）才恢复充电，建议比 UPPER 小 3~5 形成滞回，避免反复插拔式启停
+LOWER=75
+
+# 轮询间隔（秒）
+INTERVAL=30
+
+# 控制节点路径，auto=自动探测
+# 若日志里出现 "no writable charge control node found"，用下面的命令找到你的节点后把路径填这里：
+#   su -c 'ls /sys/class/power_supply/battery/'
+# 常见值：
+#   /sys/class/power_supply/battery/charge_control_limit   （Android 11+ 新内核，写百分比）
+#   /sys/class/power_supply/battery/battery_charging_enabled（写 0 停 / 1 开）
+#   /sys/class/power_supply/battery/input_suspend          （写 1 停 / 0 开）
+#   /sys/class/power_supply/battery/chg_disable            （写 1 停 / 0 开）
+CONTROL=auto

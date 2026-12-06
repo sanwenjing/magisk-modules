@@ -1,0 +1,59 @@
+# 充电阈值 charge-limit
+
+电量到 **80%** 自动停止充电，掉到 **75%** 再恢复，减少长期插着充电器满电存放对电池的损耗。适合当床头机、车机、长期插电的备用机。
+
+## 安装
+
+Magisk → 模块 → 从本地安装 → 选 `charge-limit-v1.0.zip` → 重启。
+
+首次安装会生成 `/data/adb/charge-limit.conf`，升级不会覆盖。
+
+## 配置
+
+```sh
+su -c 'vi /data/adb/charge-limit.conf'
+```
+
+| 键 | 默认 | 说明 |
+| --- | --- | --- |
+| `ENABLE` | 1 | 0 停用整个模块 |
+| `UPPER` | 80 | 充到这个值停 |
+| `LOWER` | 75 | 掉到这个值恢复，要比 UPPER 小，形成滞回 |
+| `INTERVAL` | 30 | 轮询秒数 |
+| `CONTROL` | auto | 控制节点，一般不用改 |
+
+改完重启生效。
+
+## 验证
+
+```sh
+su -c 'tail -f /data/adb/charge-limit.log'
+```
+
+正常会看到：
+
+```
+[2026-12-06 10:00:00] started, upper=80 lower=75 interval=30 ctrl=/sys/class/power_supply/battery/charge_control_limit
+[2026-12-06 10:20:00] capacity=80% status=Charging >= 80 -> charging paused
+[2026-12-07 07:30:00] capacity=75% status=Discharging -> charging allowed
+```
+
+充到 80 后系统电池状态会变成「未充电」，这是正常的。
+
+## 找不到控制节点怎么办
+
+日志里出现 `no writable charge control node found` 说明你的内核没暴露常见节点。先找：
+
+```sh
+su -c 'ls /sys/class/power_supply/battery/ | grep -iE "charg|suspend|limit|store"'
+```
+
+看到像 `charge_control_limit`、`battery_charging_enabled`、`input_suspend`、`chg_disable` 这类，就把完整路径填到 `CONTROL=`，重启。
+
+写入语义模块会自己按节点名判断（limit 类写百分比，enable 类写 0/1，disable 类反过来写）。如果日志显示节点找到了但电量不降，多半是语义猜错，把节点名告诉我，我加一条映射。
+
+## 注意
+
+- 只控制「是否继续充电」，**不改充电电流和电压**。
+- 部分厂商 ROM 有自带的充电保护（比如小米的「充电保护」），会和这个模块打架，二选一。
+- 停充后设备靠 USB 供电运行，电量会缓慢下降，掉到 LOWER 才补，属于预期行为。

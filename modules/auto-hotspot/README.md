@@ -1,0 +1,73 @@
+# 自动开热点 auto-hotspot
+
+两个触发条件，可单独开关：
+
+- **开机自动开**热点 → 手机常年当路由器用
+- **插上充电器自动开**热点 → 出门把它当移动 WiFi，插上车充/充电宝就自动开，不用掏出来点设置
+
+## 安装
+
+Magisk → 模块 → 从本地安装 → 选 `auto-hotspot-v1.0.zip` → 重启。
+
+首次安装生成 `/data/adb/auto-hotspot.conf`，默认 SSID `Phone-AP`、密码 `12345678`，**装完记得改**。
+
+## 配置
+
+```sh
+su -c 'vi /data/adb/auto-hotspot.conf'
+```
+
+| 键 | 默认 | 说明 |
+| --- | --- | --- |
+| `ENABLE` | 1 | 0 停用整个模块 |
+| `SSID` | Phone-AP | 热点名 |
+| `PASSWORD` | 12345678 | 至少 8 位 |
+| `SEC` | wpa2 | wpa2 / wpa3 / open |
+| `BAND` | auto | auto / 2 / 5 / 6，老系统不支持时会自动退回不带频段参数 |
+| `ON_BOOT` | 1 | 开机就开 |
+| `ON_CHARGER` | 1 | 插电就开 |
+| `OFF_ON_UNPLUG` | 0 | 1=拔电就关 |
+| `INTERVAL` | 10 | 检测充电状态的间隔秒数 |
+
+改完重启生效。
+
+### 触发优先级
+
+- `ON_BOOT=1` 视为「常开」，这时 `OFF_ON_UNPLUG` 不生效（拔线也保持）。
+- 想「插电才开、拔电就关」，把 `ON_BOOT=0`、`ON_CHARGER=1`、`OFF_ON_UNPLUG=1`。
+
+## 验证
+
+```sh
+su -c 'tail -f /data/adb/auto-hotspot.log'
+su -c 'cmd wifi status'
+```
+
+正常日志：
+
+```
+[2026-12-06 09:00:00] started, ssid=Phone-AP on_boot=1 on_charger=1 off_on_unplug=0
+[2026-12-06 09:00:02] starting hotspot ssid=Phone-AP sec=wpa2 band=auto
+[2026-12-06 09:30:00] charger state changed: 1 (want_ap=1)
+```
+
+## 开不起来怎么办
+
+模块按三级顺序尝试：`cmd wifi start-softap` → `cmd tethering start --wifi` → `svc wifi enable` 后重试。三级都失败时每 10 秒重试一次。
+
+手工试一下哪条能用：
+
+```sh
+su -c 'cmd wifi start-softap TestAP wpa2 12345678'
+su -c 'cmd tethering start --wifi'
+```
+
+- `cmd wifi start-softap` 报 `Unknown command`：系统太老（Android 11 以下），把日志发我，改用 `service call` 方式。
+- 报权限错误：确认是 Magisk 的 su 而不是普通 root 壳，必要时在 Magisk 里给模块授权。
+- Android 13+ 用 `wpa3` 时需要设备支持 SAE，失败就退回 `wpa2`。
+
+## 注意
+
+- 热点开着时 Wi-Fi 客户端功能不可用（同一颗 Wi-Fi 芯片），部分机型可以并发，取决于硬件。
+- 开机自动开热点会让手机耗电明显上升，长期插电使用建议同时开充电阈值模块。
+- 移动数据必须已开启，否则热点开着也没网。

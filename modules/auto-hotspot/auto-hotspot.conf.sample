@@ -1,0 +1,28 @@
+# 自动热点配置
+
+# 1=启用 0=停用（整个模块）
+ENABLE=1
+
+# 热点名称（建议只改后半段，避免和常见 SSID 重名）
+SSID=Phone-AP
+
+# 密码，至少 8 位；SEC=open 时留空
+PASSWORD=12345678
+
+# 加密方式：wpa2 / wpa3 / open
+SEC=wpa2
+
+# 频段：auto / 2 / 5 / 6（部分老系统不支持指定频段，失败会自动重试不带该参数）
+BAND=auto
+
+# 1=开机就开热点
+ON_BOOT=1
+
+# 1=插上充电器（AC 或 USB）就开热点
+ON_CHARGER=1
+
+# 1=拔掉充电器就关热点；0=拔线后保持开着
+OFF_ON_UNPLUG=0
+
+# 检测充电状态的间隔（秒）
+INTERVAL=10

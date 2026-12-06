@@ -1,0 +1,24 @@
+# OTG 供电配置
+
+# 1=启用 0=停用
+ENABLE=1
+
+# keep = 开机打开后一直保持（每 INTERVAL 秒重写一次，防止系统/省电策略把它关掉）
+# once = 开机只写一次，之后不管
+MODE=keep
+
+# 重写间隔（秒），MODE=once 时无意义
+INTERVAL=30
+
+# 开机后等多久再操作（秒），给 USB 控制器初始化时间，别设成 0
+STARTUP_DELAY=20
+
+# 控制节点，auto=自动探测
+# 找不到时用这条命令看看你的机器上有哪个：
+#   su -c 'ls /sys/class/power_supply/usb/ /sys/class/qcom-smb/otg/ 2>/dev/null'
+# 常见值：
+#   /sys/class/power_supply/usb/otg_switch        （写 1 开 / 0 关）
+#   /sys/class/power_supply/usb/otg_enable        （写 1 开 / 0 关）
+#   /sys/class/qcom-smb/otg/disable               （写 0 开 / 1 关，反向）
+# 注意：不要把这个键写成 PATH，那会覆盖 shell 的可执行文件搜索路径。
+OTG_PATH=auto
