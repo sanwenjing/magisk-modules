@@ -1,14 +1,19 @@
 #!/system/bin/sh
 # 看门狗：__NAME__ 的守护进程被系统杀掉（低内存回收、手动 kill、崩溃）后自动拉起。
 # 守护进程自己会在每轮循环里复查状态，这里只负责“它还活着”。
+# 本文件由 tools/build.ps1 从 modules/_common/watchdog.sh.tpl 渲染，勿手改。
+# 需要改守护进程名/路径的模块，在模块目录放一个 watchdog.env（见文件末尾说明）。
 MODDIR=${0%/*}
 MDIR="$MODDIR/.."           # bin/ 的上一级就是模块目录，用它判断模块是否被禁用
-LOG=/data/adb/__NAME__.log
-PIDF=/data/adb/__NAME__.pid
-WD_PID=/data/adb/__NAME__.wd.pid
-DAEMON="$MODDIR/__NAME__.sh"   # 本脚本就在 bin/ 里
-CONF=/data/adb/__NAME__.conf
+LOG=__LOG__
+PIDF=__PIDF__
+WD_PID=__WD_PID__
+DAEMON="$MODDIR/__DAEMON_FILE__"   # 本脚本就在 bin/ 里
+CONF=__CONF__
 INTERVAL=20
+
+mkdir -p "${WD_PID%/*}" 2>/dev/null
+mkdir -p "${PIDF%/*}" 2>/dev/null
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] [wd] $*" >> "$LOG"; }
 
@@ -25,7 +30,7 @@ alive() {
     [ -n "$p" ] && [ -d "/proc/$p" ] || return 1
     c=$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)
     case "$c" in
-        *__NAME__.sh*) return 0 ;;
+        *__DAEMON_FILE__*) return 0 ;;
     esac
     return 1
 }

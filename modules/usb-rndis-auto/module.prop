@@ -1,6 +1,6 @@
 id=usb_rndis_auto
 name=USB RNDIS Auto
-version=v1.6
-versionCode=7
+version=v1.7
+versionCode=8
 author=Doubao
 description=插入 USB 数据线时自动开启 RNDIS 网络共享，拔线后自动恢复原 USB 模式。可通过配置文件开关与调整网段。v1.2 修复重启后守护进程因旧 pid 被复用而误判为“已在运行”、导致 RNDIS 不再自动开启的问题。v1.5 不再依赖 configfs 功能列表判断可用性，改为按 rndis→ncm→ecm 顺序实试并校验网卡是否真的拿到 IP，修复部分机型被误选 NCM 后网卡建出来却没有 IP 的问题。
