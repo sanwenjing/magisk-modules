@@ -6,9 +6,9 @@
 | --- | --- | --- | --- |
 | `adb_wifi.zip` | 开机自启动无线调试 | 1.0.0 | 开机自动把 adb 切到 TCP 5555 |
 | `usb-rndis-auto-v1.2.zip` | USB RNDIS Auto | v1.2 | 插 USB 线自动开 RNDIS 网络共享，拔线恢复（v1.2 修复重启后不自动开启） |
-| `charge-limit-v1.0.zip` | 充电阈值 | v1.0 | 充到 80% 停、掉到 75% 恢复，护电池 |
-| `otg-power-v1.1.zip` | OTG 供电 | v1.1 | 开机打开并保持 OTG 供电，检测到 device 模式自动让位 |
-| `auto-hotspot-v1.0.zip` | 自动开热点 | v1.0 | 开机 / 插充电器自动开热点，当移动 WiFi |
+| `charge-limit-v1.1.zip` | 充电阈值 | v1.1 | 充到 80% 停、掉到 75% 恢复，护电池（v1.1 修守护进程退出） |
+| `otg-power-v1.2.zip` | OTG 供电 | v1.2 | 开机打开并保持 OTG 供电，检测到 device 模式自动让位（v1.2 修守护进程退出） |
+| `auto-hotspot-v1.1.zip` | 自动开热点 | v1.1 | 开机 / 插充电器自动开热点，当移动 WiFi（v1.1 修守护进程退出） |
 | `battery-hold-v1.1.zip` | 电量保持 | v1.1 | 假电池 / 直供电机器，把上报电量钉住，防止掉到 0 关机（v1.1 修守护进程退出） |
 | `usb-dialog-off-v1.0.zip` | USB 用途弹窗拦截 | v1.0 | 插 USB 不再弹“USB 用于”选择框，默认仅充电 |
 
@@ -24,9 +24,9 @@
 | --- | --- | --- |
 | 开机自启动无线调试 | `adb_wifi-v1.0.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/adb_wifi-v1.0.0) |
 | USB RNDIS Auto | `usb-rndis-auto-v1.2` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.2) |
-| 充电阈值 | `charge-limit-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.0) |
-| OTG 供电 | `otg-power-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.1) |
-| 自动开热点 | `auto-hotspot-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.0) |
+| 充电阈值 | `charge-limit-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.1) |
+| OTG 供电 | `otg-power-v1.2` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.2) |
+| 自动开热点 | `auto-hotspot-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.1) |
 | 电量保持 | `battery-hold-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/battery-hold-v1.1) |
 | USB 用途弹窗拦截 | `usb-dialog-off-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-dialog-off-v1.0) |
 
@@ -85,9 +85,9 @@ su -c 'sh /data/adb/usb-rndis/ctl.sh status'   # 或 on / off
 magisk-modules/
 ├── adb_wifi.zip                  # 早期模块，只有 zip
 ├── usb-rndis-auto-v1.2.zip
-├── charge-limit-v1.0.zip         # 源码在 modules/charge-limit/，打包产物
-├── otg-power-v1.1.zip
-├── auto-hotspot-v1.0.zip
+├── charge-limit-v1.1.zip         # 源码在 modules/charge-limit/，打包产物
+├── otg-power-v1.2.zip
+├── auto-hotspot-v1.1.zip
 ├── battery-hold-v1.1.zip
 ├── usb-dialog-off-v1.0.zip
 ├── modules/

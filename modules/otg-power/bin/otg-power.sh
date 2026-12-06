@@ -24,7 +24,14 @@ fi
 
 if [ -f "$PIDF" ]; then
     old=$(cat "$PIDF" 2>/dev/null)
-    [ -n "$old" ] && kill -0 "$old" 2>/dev/null && exit 0
+    if [ -n "$old" ] && [ -d "/proc/$old" ]; then
+        # 重启后 PID 会被别的进程复用，必须确认命令行是本脚本才算存活
+        oldcmd=$(tr '\0' ' ' < "/proc/$old/cmdline" 2>/dev/null)
+        case "$oldcmd" in
+            *otg-power*) exit 0 ;;
+            *) log "pid=$old 已被其他进程占用（$oldcmd），清理旧锁" ;;
+        esac
+    fi
 fi
 echo $$ > "$PIDF"
 
