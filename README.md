@@ -91,14 +91,18 @@ magisk-modules/
 ├── battery-hold-v1.3.zip
 ├── usb-dialog-off-v1.0.zip
 ├── modules/
+│   ├── _common/
+│   │   └── watchdog.sh.tpl       # 看门狗模板，四个守护型模块共用这一份源码
 │   ├── charge-limit/             # module.prop + customize.sh + service.sh + bin/
 │   ├── otg-power/
 │   ├── auto-hotspot/
 │   ├── battery-hold/
 │   ├── usb-dialog-off/
 │   └── usb-rndis-auto/
-└── tools/build.ps1               # 把 modules/* 打包成根目录 zip
+└── tools/build.ps1               # 渲染看门狗 + 把 modules/* 打包成根目录 zip
 ```
+
+`bin/<模块名>-watchdog.sh` 是构建产物，不纳入版本控制（`.gitignore` 里忽略），由 `build.ps1` 从 `modules/_common/watchdog.sh.tpl` 渲染生成。改看门狗逻辑只改模板一处，下次打包四个模块自动同步；手里没有生成物的模块，打包时会被补上。
 
 ## 自己改和打包
 
@@ -108,6 +112,10 @@ pwsh -File tools/build.ps1
 ```
 
 脚本会读每个模块的 `module.prop` 拿 `version`，生成 `<目录名>-<version>.zip`，压缩包内根目录就是模块根（`module.prop`、`service.sh` 直接在顶层），Magisk 能直接刷。
+
+打包前会先渲染看门狗：`service.sh` 里引用了 `-watchdog.sh` 的模块，都会从 `modules/_common/watchdog.sh.tpl` 生成 `bin/<模块名>-watchdog.sh`。这份生成物已加入 `.gitignore`，属于构建产物，**不要手改**（改了下次打包会被覆盖）。
+
+另外，如果新打出来的 zip 与已有文件内容完全一致（逐条目比 SHA-256），脚本会打印 `unchanged` 并保留原文件，不会造成无意义的改动和重复上传。
 
 写脚本的几个约定：
 
