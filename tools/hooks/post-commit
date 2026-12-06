@@ -64,10 +64,16 @@ prune() {
             *) continue ;;
         esac
         prefix=${n%-v*}
+
+        # 保留目标按版本号取最大的那个，而不是「当前遍历到的这个」。
+        # 否则仓库根同时留着 v1.4 和 v1.5 时，两轮清理会互相把对方删掉，最后全没了。
+        keep=$(ls "$REPO/$prefix"-v*.zip 2>/dev/null | xargs -n1 basename 2>/dev/null | sort -V | tail -1)
+        [ -n "$keep" ] || keep="$n"
+
         for old in "$MIRROR_DIR/$prefix"-v[0-9]*.zip; do
             [ -f "$old" ] || continue
             o=$(basename "$old")
-            [ "$o" = "$n" ] && continue
+            [ "$o" = "$keep" ] && continue
             rm -f "$old" && { say "pruned $o"; echo "已清理共享目录里的旧版：$o"; }
         done
     done
