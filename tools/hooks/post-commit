@@ -1,0 +1,57 @@
+#!/bin/sh
+# post-commit 钩子：把仓库根目录的模块 zip 同步一份到 NAS 共享目录。
+# 安装：pwsh -File tools/install-hooks.ps1
+# 日志：.git/mirror.log
+#
+# 说明：只同步「已经提交的 zip」，不会自动打包。改了 modules/ 下的源码，
+# 记得先跑 tools/build.ps1 再提交，否则这里会提示源码比 zip 新。
+
+MIRROR_DIR="//bak.local.com/home/soft/软件大全/手机和电视/手机软件/工具软件/magisk专区/模块"
+
+REPO=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$REPO" || exit 0
+
+LOG="$REPO/.git/mirror.log"
+say() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
+
+# 源码比 zip 新时提醒（不阻塞提交）
+warn_stale() {
+    for d in "$REPO"/modules/*/; do
+        [ -d "$d" ] || continue
+        name=$(basename "$d")
+        for z in "$REPO/$name"-*.zip; do
+            [ -f "$z" ] || continue
+            if [ -n "$(find "$d" -type f -newer "$z" 2>/dev/null | head -n 1)" ]; then
+                echo "提示：$name 的源码比 $(basename "$z") 新，建议先跑 tools/build.ps1"
+            fi
+        done
+    done
+}
+
+warn_stale
+
+# 共享目录不可达就安静退出，绝不影响提交
+if [ ! -d "$MIRROR_DIR" ]; then
+    say "target unreachable, skip"
+    exit 0
+fi
+
+copied=0
+for z in "$REPO"/*.zip; do
+    [ -f "$z" ] || continue
+    n=$(basename "$z")
+    if [ -f "$MIRROR_DIR/$n" ] && cmp -s "$z" "$MIRROR_DIR/$n"; then
+        continue
+    fi
+    if cp -f "$z" "$MIRROR_DIR/$n"; then
+        say "copied $n"
+        echo "已同步到共享目录：$n"
+        copied=$((copied + 1))
+    else
+        say "failed $n"
+        echo "同步失败：$n" >&2
+    fi
+done
+
+[ "$copied" -eq 0 ] && say "nothing changed"
+exit 0
