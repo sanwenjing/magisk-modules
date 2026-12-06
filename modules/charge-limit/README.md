@@ -60,6 +60,8 @@ su -c 'ls /sys/class/power_supply/battery/ | grep -iE "charg|suspend|limit|store
 
 ## 更新日志
 
+**v1.2**（2026-12-06）新增 `uninstall.sh`：卸载模块时结束守护进程、清掉 pid 锁，并把充电控制成“允许充电”恢复。之前卸载后进程会跑到下次重启才消失。
+
 **vv1.1**（2026-12-06）修复开机后守护进程退出、功能静默失效。
 
 和 battery-hold 同一个坑：
