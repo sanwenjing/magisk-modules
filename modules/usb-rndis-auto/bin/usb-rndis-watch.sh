@@ -7,6 +7,7 @@ LOG=/data/adb/usb-rndis.log
 MARK=/data/adb/usb-rndis.mark
 CONF=/data/adb/usb-rndis.conf
 SELF="${0%/*}"
+MDIR=$SELF/..            # 模块目录，用来识别 Magisk 的禁用标记
 CTL=/data/adb/usb-rndis/ctl.sh
 [ -f "$CTL" ] || CTL="$SELF/rndis-ctl.sh"
 
@@ -38,7 +39,19 @@ POLL_INTERVAL=2
 DETACH_SECONDS=15
 AUTO_ON=1
 REASSERT=10
-[ -f "$CONF" ] && . "$CONF"
+ENABLE=1
+
+load_conf() {
+    [ -f "$CONF" ] && . "$CONF"
+    [ -z "$ENABLE" ]         && ENABLE=1
+    [ -z "$POLL_INTERVAL" ]  && POLL_INTERVAL=2
+    [ -z "$DETACH_SECONDS" ] && DETACH_SECONDS=15
+    [ -z "$AUTO_ON" ]        && AUTO_ON=1
+    [ -z "$REASSERT" ]       && REASSERT=10
+    return 0
+}
+
+load_conf
 
 # ---------- USB 状态源 ----------
 UDC_STATE=""
@@ -105,7 +118,25 @@ assert_rndis() {
     sleep 3
 }
 
+# 模块被禁用 / 配置 ENABLE=0：把 USB 功能切回普通模式并退出
+shutdown() {
+    log "收尾：$1 -> 恢复 USB 功能为 mtp,adb 并退出"
+    /system/bin/svc usb setFunctions mtp,adb >/dev/null 2>&1
+    rm -f "$LOCK"
+    exit 0
+}
+
+check_stop() {
+    [ -f "$MDIR/disable" ] && shutdown "模块已在 Magisk 里被禁用"
+    [ "$ENABLE" = "0" ] && shutdown "配置 ENABLE=0"
+    return 0
+}
+
 while true; do
+    load_conf
+    detach_limit=$((DETACH_SECONDS / POLL_INTERVAL))
+    [ $detach_limit -lt 1 ] && detach_limit=1
+    check_stop
     st=$(read_state)
 
     if [ "$st" = "configured" ]; then

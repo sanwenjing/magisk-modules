@@ -80,3 +80,9 @@ su -c 'ls /sys/class/qcom-smb/otg/ 2>/dev/null'
 - pid 锁只判断 `/proc/<pid>` 存在，重启后 PID 被复用会误判“已在运行”
 
 现在改为 `setsid`（无则 `nohup`），新增 `post-fs-data.sh` 每次开机清 pid，锁改成校验 `/proc/<pid>/cmdline` 里确实是本模块脚本。
+## Magisk 管理
+
+- 在 Magisk App 里禁用/启用、卸载都正常。禁用后重启即不再运行。
+- 不想重启就停：把 `/data/adb/otg-power.conf` 的 `ENABLE` 改成 `0`，守护进程会在一个周期内关掉 OTG 供电再退出，看门狗同步退出。
+- 在 Magisk 里点禁用（模块目录出现 `disable` 文件）时同样会关 OTG 后退出。
+- 直接卸载会执行 `uninstall.sh`：杀进程并把 OTG 节点写回关闭。

@@ -6,15 +6,22 @@
 CONF=/data/adb/battery-hold.conf
 LOG=/data/adb/battery-hold.log
 PIDF=/data/adb/battery-hold.pid
+MDIR=${0%/*}/..          # 模块目录，用来识别 Magisk 的禁用标记
 
-[ -f "$CONF" ] && . "$CONF"
+load_conf() {
+    [ -f "$CONF" ] && . "$CONF"
+    [ -z "$ENABLE" ]      && ENABLE=1
+    [ -z "$LEVEL" ]       && LEVEL=100
+    [ -z "$STATUS" ]      && STATUS=2
+    [ -z "$INTERVAL" ]    && INTERVAL=30
+    [ -z "$SET_AC" ]      && SET_AC=0
+    [ -z "$SET_PRESENT" ] && SET_PRESENT=1
+    [ -z "$SET_TEMP" ]    && SET_TEMP=0
+    return 0
+}
 
-[ -z "$LEVEL" ]       && LEVEL=100
-[ -z "$STATUS" ]      && STATUS=2
-[ -z "$INTERVAL" ]    && INTERVAL=30
-[ -z "$SET_AC" ]      && SET_AC=0
-[ -z "$SET_PRESENT" ] && SET_PRESENT=1
-[ -z "$SET_TEMP" ]    && SET_TEMP=0
+load_conf
+
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"
@@ -80,7 +87,23 @@ cur=$(/system/bin/dumpsys battery 2>/dev/null | grep -m1 'level:' | tr -dc '0-9'
 log "applied via $CMDMODE, level=$LEVEL status=$STATUS, dumpsys reports level=${cur:-?}"
 
 last=""
+# 模块被禁用 / 配置 ENABLE=0：把电池上报恢复成真实值并退出
+shutdown() {
+    log "收尾：$1 -> 恢复电池上报并退出"
+    /system/bin/cmd battery reset >/dev/null 2>&1 || /system/bin/dumpsys battery reset >/dev/null 2>&1
+    rm -f "$PIDF"
+    exit 0
+}
+
+check_stop() {
+    [ -f "$MDIR/disable" ] && shutdown "模块已在 Magisk 里被禁用"
+    [ "$ENABLE" = "0" ] && shutdown "配置 ENABLE=0"
+    return 0
+}
+
 while true; do
+    load_conf
+    check_stop
     sleep "$INTERVAL"
     apply_once
     # re-assert quietly; only log when the reported level drifts away

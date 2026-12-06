@@ -1,6 +1,6 @@
 id=tv_mode
 name=电视模式（定时启动 App）
-version=v1.0.1
-versionCode=2
+version=v1.0.2
+versionCode=3
 author=sanwenjing
 description=把旧手机当电视用：每天固定时间段内，开机或在窗口开始时自动点亮屏幕并拉起指定 App；到点自动停掉 App 并熄屏。窗口外完全不管。配置文件 /data/adb/tv-mode.conf，日志 /data/adb/tv-mode.log。

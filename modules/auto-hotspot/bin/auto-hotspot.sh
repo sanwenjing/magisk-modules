@@ -5,17 +5,24 @@
 CONF=/data/adb/auto-hotspot.conf
 LOG=/data/adb/auto-hotspot.log
 PIDF=/data/adb/auto-hotspot.pid
+MDIR=${0%/*}/..          # 模块目录，用来识别 Magisk 的禁用标记
 
-[ -f "$CONF" ] && . "$CONF"
+load_conf() {
+    [ -f "$CONF" ] && . "$CONF"
+    [ -z "$ENABLE" ]       && ENABLE=1
+    [ -z "$SSID" ]         && SSID=Phone-AP
+    [ -z "$PASSWORD" ]     && PASSWORD=12345678
+    [ -z "$SEC" ]          && SEC=wpa2
+    [ -z "$BAND" ]         && BAND=auto
+    [ -z "$ON_BOOT" ]      && ON_BOOT=1
+    [ -z "$ON_CHARGER" ]   && ON_CHARGER=1
+    [ -z "$OFF_ON_UNPLUG" ] && OFF_ON_UNPLUG=0
+    [ -z "$INTERVAL" ]     && INTERVAL=10
+    return 0
+}
 
-[ -z "$SSID" ]         && SSID=Phone-AP
-[ -z "$PASSWORD" ]     && PASSWORD=12345678
-[ -z "$SEC" ]          && SEC=wpa2
-[ -z "$BAND" ]         && BAND=auto
-[ -z "$ON_BOOT" ]      && ON_BOOT=1
-[ -z "$ON_CHARGER" ]   && ON_CHARGER=1
-[ -z "$OFF_ON_UNPLUG" ] && OFF_ON_UNPLUG=0
-[ -z "$INTERVAL" ]     && INTERVAL=10
+load_conf
+
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"
@@ -109,6 +116,20 @@ stop_ap() {
 
 log "started, ssid=$SSID on_boot=$ON_BOOT on_charger=$ON_CHARGER off_on_unplug=$OFF_ON_UNPLUG"
 
+# 模块被禁用 / 配置 ENABLE=0：关掉热点并退出，别空转
+shutdown() {
+    log "收尾：$1 -> 关闭热点并退出"
+    stop_ap
+    rm -f "$PIDF"
+    exit 0
+}
+
+check_stop() {
+    [ -f "$MDIR/disable" ] && shutdown "模块已在 Magisk 里被禁用"
+    [ "$ENABLE" = "0" ] && shutdown "配置 ENABLE=0"
+    return 0
+}
+
 # --- boot trigger ---
 if [ "$ON_BOOT" = "1" ]; then
     start_ap
@@ -120,6 +141,8 @@ last_charge=""
 round=0
 
 while true; do
+    load_conf            # 改 conf 不用重启守护进程
+    check_stop
     round=$((round + 1))
     if charging; then cur=1; else cur=0; fi
 

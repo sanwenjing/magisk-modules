@@ -77,3 +77,10 @@ su -c 'dumpsys battery | head -8'
 - 改完之后电量百分比不再变化，电池统计、耗电排行之类的数据会失真。
 - 想恢复真实读数：`su -c 'dumpsys battery reset'`，或停用模块重启。
 - 部分深度定制 ROM 的 BatteryService 会忽略这些 set 命令，日志里会写 `cannot set battery level via cmd or dumpsys`。
+
+## Magisk 管理
+
+- 在 Magisk App 里禁用/启用、卸载都正常。禁用后重启即不再运行。
+- 不想重启就停：把 `/data/adb/battery-hold.conf` 的 `ENABLE` 改成 `0`，守护进程会在一个周期（约 30 秒）内执行 `dumpsys battery reset` 把上报恢复成真实值，然后退出；看门狗同步退出。
+- 在 Magisk 里点禁用（模块目录出现 `disable` 文件）时同样会收尾退出，不必等重启。
+- 直接卸载会执行 `uninstall.sh`：杀进程并 `battery reset`。

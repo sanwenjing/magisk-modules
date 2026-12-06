@@ -125,3 +125,11 @@ usb-rndis-auto/
     ├── usb-rndis-watch.sh      # 插拔监听主循环
     └── rndis-ctl.sh            # 开关控制器
 ```
+
+## Magisk 管理
+
+- 在 Magisk App 里禁用/启用、卸载都正常。禁用后重启即不再运行。
+- 不想重启就停：把 `/data/adb/usb-rndis.conf` 的 `ENABLE` 改成 `0`，监听进程会在 2 秒内把 USB 功能切回 `mtp,adb` 并退出（实测约 6 秒生效）。
+- 在 Magisk 里点禁用（模块目录出现 `disable` 文件）时同样会切回 `mtp,adb` 再退出。
+- 注意：真正“只记录不动作”的开关是 `AUTO_ON=0`；`ENABLE=0` 是连监听进程都不留。
+- 直接卸载会执行 `uninstall.sh`：杀监听进程并 `svc usb setFunctions mtp,adb`。

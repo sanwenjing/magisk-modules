@@ -1,5 +1,8 @@
 # USB RNDIS Auto 配置文件
-# 修改后重启手机生效（或执行：su -c "kill $(cat /data/adb/usb-rndis/watch.pid)" 再重启模块服务）
+# 改完不用重启：守护进程每 2 秒重读一次配置
+
+# 1=启用 0=停用（整个模块；填 0 后守护进程会自己把 USB 切回 mtp,adb 再退出）
+ENABLE=1
 
 # 是否自动开启：1=插线自动开 RNDIS，0=只记录日志不动作
 AUTO_ON=1
