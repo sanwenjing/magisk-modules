@@ -1,6 +1,6 @@
 id=auto_hotspot
 name=自动开热点
-version=v1.2
-versionCode=3
+version=v1.3
+versionCode=4
 author=sanwenjing
 description=开机自动开启 Wi-Fi 热点；插上充电器时也自动开启，当移动 WiFi 用；可选拔线自动关闭。配置文件 /data/adb/auto-hotspot.conf，日志 /data/adb/auto-hotspot.log。
