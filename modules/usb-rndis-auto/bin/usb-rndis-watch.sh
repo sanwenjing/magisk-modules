@@ -37,6 +37,7 @@ echo $$ > "$LOCK"
 POLL_INTERVAL=2
 DETACH_SECONDS=15
 AUTO_ON=1
+REASSERT=10
 [ -f "$CONF" ] && . "$CONF"
 
 # ---------- USB 状态源 ----------
@@ -70,8 +71,39 @@ log "启动，状态源: ${UDC_STATE:-${PS_ONLINE:-无}}，AUTO_ON=$AUTO_ON"
 last_state=""
 detach_ticks=0
 fail_count=0
+last_assert=0
 detach_limit=$((DETACH_SECONDS / POLL_INTERVAL))
 [ $detach_limit -lt 1 ] && detach_limit=1
+
+# 已经连着的时候，系统仍可能把 USB 功能改回 adb/mtp（切 USB 模式、某些 ROM 重新配置），
+# 或者把 rndis0 网卡直接拆掉，这时不能只靠“上电沿”触发，得周期性检查一遍。
+iface_exists() {
+    for n in rndis0 usb0 ncm0; do
+        [ -d "/sys/class/net/$n" ] && return 0
+    done
+    return 1
+}
+
+assert_rndis() {
+    [ "$AUTO_ON" = "1" ] || return 0
+    now=$(date +%s 2>/dev/null)
+    [ -z "$now" ] && return 0
+    [ $((now - last_assert)) -lt "$REASSERT" ] && return 0
+    last_assert=$now
+
+    cfg=$(getprop sys.usb.config 2>/dev/null)
+    case "$cfg" in
+        *rndis*|*ncm*|*ecm*)
+            iface_exists && return 0
+            log "USB 功能是 '$cfg' 但网卡不在，重新拉起"
+            ;;
+        *)
+            log "已连接但 USB 功能是 '$cfg'，重新开启 RNDIS"
+            ;;
+    esac
+    sh "$CTL" on
+    sleep 3
+}
 
 while true; do
     st=$(read_state)
@@ -93,6 +125,9 @@ while true; do
                 fi
                 sleep 4   # 冷却：让切换功能引起的重新枚举稳定
             fi
+        else
+            assert_rndis
+            sleep 4
         fi
     else
         if [ "$last_state" = "connected" ]; then
