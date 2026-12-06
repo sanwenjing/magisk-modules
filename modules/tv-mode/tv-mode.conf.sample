@@ -1,0 +1,34 @@
+# 电视模式 配置文件
+# 改完立即生效（守护进程每轮都会重新读取），不用重启
+# 手动看一眼状态：su -c "sh /data/adb/modules/tv_mode/bin/tv-mode.sh status"
+
+# 1=启用 0=停用
+ENABLE=1
+
+# 时间窗口（24 小时制 HH:MM，必须同一天内，不支持跨零点）
+START=18:00
+END=21:30
+
+# 要拉起的 App。只填包名就行，脚本会自己解析它的启动页。
+# 换 App 只改这一行，例如：
+#   PKG=com.tencent.qqlive
+PKG=com.vasthread.webviewtv.v2
+
+# 想直接指定 Activity 就填 包名/类名（留空=自动解析）
+ACTIVITY=
+
+# 窗口内多久检查一次前台是不是目标 App（秒）。0=不检查（被按了 home 就一直黑着）
+# 只在屏幕亮着、且前台不是目标 App 时才重新拉起，熄屏不会去唤醒
+REASSERT=600
+
+# 窗口内是否保持屏幕常亮（svc power stayon true）。1=常亮，0=按系统超时熄屏
+KEEP_AWAKE=1
+
+# 窗口内屏幕灭了要不要重新点亮。1=点亮（当电视用通常要），0=不管
+WAKE_ON_ASLEEP=1
+
+# 可选：窗口内把亮度固定成这个值（0-255，留空=不改变亮度、不动自动亮度）
+BRIGHTNESS=
+
+# 到点后是直接熄屏（1）还是只停 App、屏幕留给系统自己熄（0）
+SLEEP_ON_END=1

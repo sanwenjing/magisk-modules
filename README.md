@@ -11,6 +11,8 @@
 | `auto-hotspot-v1.3.zip` | 自动开热点 | v1.1 | 开机 / 插充电器自动开热点，当移动 WiFi（v1.1 修守护进程退出） |
 | `battery-hold-v1.3.zip` | 电量保持 | v1.1 | 假电池 / 直供电机器，把上报电量钉住，防止掉到 0 关机（v1.1 修守护进程退出） |
 | `usb-dialog-off-v1.0.zip` | USB 用途弹窗拦截 | v1.0 | 插 USB 不再弹“USB 用于”选择框，默认仅充电 |
+| `bt-auto-on-v1.3.zip` | 开机自动开蓝牙 | v1.3 | 开机后蓝牙没起来就自己打开，清掉 MIUI 的“刚关过不许开”节流 |
+| `tv-mode-v1.0.zip` | 电视模式（定时启动 App） | v1.0 | 每天 18:00–21:30 自动亮屏拉起指定 App，到点停 App + 熄屏，窗口外不管 |
 
 各模块的详细说明、配置项和排错，见 `modules/<模块名>/README.md`。
 
@@ -29,6 +31,8 @@
 | 自动开热点 | `auto-hotspot-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.3) |
 | 电量保持 | `battery-hold-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/battery-hold-v1.3) |
 | USB 用途弹窗拦截 | `usb-dialog-off-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-dialog-off-v1.0) |
+| 开机自动开蓝牙 | `bt-auto-on-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/bt-auto-on-v1.3) |
+| 电视模式 | `tv-mode-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/tv-mode-v1.0) |
 
 仓库根目录的 zip 和 release 里挂的是同一份文件，两边都能下。
 
@@ -90,14 +94,18 @@ magisk-modules/
 ├── auto-hotspot-v1.3.zip
 ├── battery-hold-v1.3.zip
 ├── usb-dialog-off-v1.0.zip
+├── bt-auto-on-v1.3.zip
+├── tv-mode-v1.0.zip
 ├── modules/
 │   ├── _common/
-│   │   └── watchdog.sh.tpl       # 看门狗模板，四个守护型模块共用这一份源码
+│   │   └── watchdog.sh.tpl       # 看门狗模板，五个守护型模块共用这一份源码
 │   ├── charge-limit/             # module.prop + customize.sh + service.sh + bin/
 │   ├── otg-power/
 │   ├── auto-hotspot/
 │   ├── battery-hold/
 │   ├── usb-dialog-off/
+│   ├── bt-auto-on/
+│   ├── tv-mode/
 │   └── usb-rndis-auto/
 └── tools/build.ps1               # 渲染看门狗 + 把 modules/* 打包成根目录 zip
 ```
