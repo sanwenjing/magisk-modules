@@ -12,8 +12,11 @@ else
 fi
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
+set_perm "$MODPATH/post-fs-data.sh" 0 0 0755
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/customize.sh" 0 0 0755
 set_perm_recursive "$MODPATH/bin" 0 0 0755 0755
+
+rm -f /data/adb/auto-hotspot.pid
 
 ui_print "- 重启后开机自动开热点，插充电器也会自动开"

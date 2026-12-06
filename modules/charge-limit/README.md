@@ -57,3 +57,13 @@ su -c 'ls /sys/class/power_supply/battery/ | grep -iE "charg|suspend|limit|store
 - 只控制「是否继续充电」，**不改充电电流和电压**。
 - 部分厂商 ROM 有自带的充电保护（比如小米的「充电保护」），会和这个模块打架，二选一。
 - 停充后设备靠 USB 供电运行，电量会缓慢下降，掉到 LOWER 才补，属于预期行为。
+
+## 更新日志
+
+**vv1.1**（2026-12-06）修复开机后守护进程退出、功能静默失效。
+
+和 battery-hold 同一个坑：
+- `service.sh` 原来是 `exec ... &`，子进程没脱离会话，脚本退出时被一起挂断
+- pid 锁只判断 `/proc/<pid>` 存在，重启后 PID 被复用会误判“已在运行”
+
+现在改为 `setsid`（无则 `nohup`），新增 `post-fs-data.sh` 每次开机清 pid，锁改成校验 `/proc/<pid>/cmdline` 里确实是本模块脚本。
