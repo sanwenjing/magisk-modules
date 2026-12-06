@@ -1,6 +1,6 @@
 id=battery_hold
 name=电量保持
-version=v1.0
-versionCode=1
+version=v1.1
+versionCode=2
 author=sanwenjing
-description=把系统上报的电池电量和状态钉住，用于拆掉电池、假电池直供电的机器，避免电量读数一路掉到 0 触发关机。配置文件 /data/adb/battery-hold.conf，日志 /data/adb/battery-hold.log。
+description=把系统上报的电池电量和状态钉住，用于拆掉电池、假电池直供电的机器，避免电量读数一路掉到 0 触发关机。v1.1 修复守护进程开机后会退出、电量仍持续下降的问题。
