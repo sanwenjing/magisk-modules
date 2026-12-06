@@ -19,6 +19,10 @@ pwsh -File tools/check.ps1 -Only tv-mode
 
 # 打包（建议先 check 再 build）
 pwsh -File tools/build.ps1
+
+# 查/更新已在连的手机上的模块（不存设备清单，见发布流程「设备清单不入库」）
+pwsh -File tools/update-devices.ps1
+pwsh -File tools/update-devices.ps1 -Update
 ```
 
 新模块的起点是 `modules/_template/`：整目录复制一份，改名、改 `module.prop` 的 `id`，然后照着模板里的注释填。
