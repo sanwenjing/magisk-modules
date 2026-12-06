@@ -16,3 +16,6 @@ POLL_INTERVAL=2
 
 # 连续断开多少秒才判定为"真的拔线"（要大于切换功能的重新枚举耗时，建议 10~20）
 DETACH_SECONDS=15
+
+# 连着线时每隔多少秒复查一次 USB 功能，被系统改回 adb/mtp 就重开 RNDIS（0=不复查）
+REASSERT=10

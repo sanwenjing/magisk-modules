@@ -36,6 +36,12 @@ su -c 'ls /config/usb_gadget/g1/functions; echo ---; cat /sys/class/udc/*/state'
 
 ## 更新日志
 
+**v1.4**（2026-12-06）修“插着线但 RNDIS 掉了不恢复”。
+
+原来只在插入那一刻（UDC state 从非 configured 变 configured）触发开启，之后不再检查。如果系统后来把 USB 功能改回 `adb`/`mtp`（切 USB 模式、某些 ROM 解锁后重新配置、模块重装后 init 重建 configfs），监听进程会认为“已经处理过”，于是 RNDIS 一直不回来，直到重新插拔。
+
+现在连着线时每 `REASSERT` 秒（默认 10）检查一次 `sys.usb.config`，发现里面没有 rndis/ncm/ecm 就重开一次。
+
 **v1.3**（2026-12-06）新增 `uninstall.sh`：卸载模块时结束守护进程、清掉 pid 锁，并把USB 功能成默认的 `mtp,adb`恢复。之前卸载后进程会跑到下次重启才消失。
 
 **v1.2**（2026-12-06）修复重启后 RNDIS 不自动开启。

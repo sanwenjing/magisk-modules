@@ -72,13 +72,68 @@ enable_ok() {
 }
 
 # ---------- 开启 ----------
+# 当前 USB 功能里是否已经有网络功能
+cur_has_net() {
+    case "$(getprop sys.usb.config 2>/dev/null)" in
+        *rndis*|*ncm*|*ecm*) return 0 ;;
+    esac
+    return 1
+}
+
+# 功能与网卡是否都正常：属性里有网络功能，且 rndis0/usb0/ncm0 设备存在
+net_healthy() {
+    cur_has_net && net_iface_exists
+}
+
+# 重建：网卡对象可能已经消失，只改属性不会把它带回来，必须走 svc 让 init/netd 重新建
+rebuild_func() {
+    local func
+    func=$(pick_net_func)
+    if [ -z "$func" ]; then
+        log "失败：内核未提供 rndis/ncm/ecm 任一 USB 网络功能，无法开启"
+        return 1
+    fi
+
+    log "功能异常（config=$(getprop sys.usb.config)），重建 $func"
+
+    if command -v svc >/dev/null 2>&1; then
+        svc usb setFunctions "$func" >/dev/null 2>&1
+        sleep 4
+        if net_healthy; then
+            log "成功：svc 重建，config=$(getprop sys.usb.config)"
+            echo "$func" > /data/adb/usb-rndis.mark
+            return 0
+        fi
+    fi
+
+    # 兜底：先写属性让 init 重配 gadget，再补一次 svc 让 netd 把网卡建出来
+    setprop sys.usb.config "$func,adb" 2>/dev/null
+    setprop sys.usb.ffs.ready 1 2>/dev/null
+    sleep 3
+    if command -v svc >/dev/null 2>&1; then
+        svc usb setFunctions "$func" >/dev/null 2>&1
+        sleep 4
+    fi
+    if net_healthy; then
+        log "成功：setprop+svc 重建，config=$(getprop sys.usb.config)"
+        echo "$func" > /data/adb/usb-rndis.mark
+        return 0
+    fi
+
+    log "失败：网卡仍未出现（config=$(getprop sys.usb.config)）"
+    return 1
+}
+
 do_on() {
     local func
-    # 系统本身已经开着免驱网络共享（比如手动开了 USB 共享），不重复折腾
-    if net_iface_up; then
+    # 功能和网卡都在才叫正常；只剩其一（属性被改回 adb、或网卡被拆掉）都算异常
+    if net_healthy; then
         log "网卡已在工作，跳过开启"
         echo "$(pick_net_func)" > /data/adb/usb-rndis.mark
         return 0
+    fi
+    if cur_has_net || net_iface_exists; then
+        rebuild_func && return 0
     fi
 
     func=$(pick_net_func)
