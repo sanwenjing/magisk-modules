@@ -1,0 +1,20 @@
+# 开机自动开蓝牙 配置文件
+# 改完重启生效；想立即重跑一次：su -c "sh /data/adb/modules/bt_auto_on/service.sh"
+
+# 1=启用 0=停用
+ENABLE=1
+
+# 开机后等多少秒再开始检查（之后还会等 sys.boot_completed=1）
+WAIT=30
+
+# 检查失败后继续重试的总时长（秒）。窗口结束后不再干预，
+# 这样你白天手动关蓝牙不会被模块又打开。
+TIMEOUT=300
+
+# 1=需要时清空 MIUI 的开关记录（Settings.Global.ENABLE_BLUETOOTH_RECORD）。
+# MIUI 记着"最近 10 分钟关过蓝牙"就不让开，而系统每次关机都会自己写一条，
+# 所以不清这条的话开机根本开不起来。0=不清（那多半开不起来）
+CLEAR_RECORD=1
+
+# 1=必要时短暂唤醒屏幕再重试（屏幕熄着时蓝牙栈有时拉不起来）；0=不唤醒
+WAKE_SCREEN=1
