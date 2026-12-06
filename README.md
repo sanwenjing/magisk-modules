@@ -94,6 +94,27 @@ pwsh -File tools/build.ps1
 - 所有日志写 `/data/adb/<模块名>.log`，方便 `tail -f`。
 - 守护进程要写 pid 文件做单实例保护。
 
+## 提交时自动同步到 NAS
+
+`.git/hooks/post-commit` 会在每次 `git commit` 之后，把仓库根目录的模块 zip 同步一份到：
+
+```
+\\bak.local.com\home\soft\软件大全\手机和电视\手机软件\工具软件\magisk专区\模块
+```
+
+行为：
+
+- 只复制内容有变化的 zip（用 `cmp` 比较），同名的旧文件会被覆盖，所以文件名必须带版本号。
+- 共享目录不可达时安静跳过，不影响提交。
+- 源码比 zip 新会打印提示，提醒你先跑 `tools/build.ps1`（不会自动打包，避免提交后工作区变脏）。
+- 日志在 `.git/mirror.log`。
+
+钩子本身不受版本控制，换台机器克隆后执行一次：
+
+```powershell
+pwsh -File tools/install-hooks.ps1
+```
+
 ## 许可
 
 自用模块，按现状提供，刷机有风险，自行承担。
