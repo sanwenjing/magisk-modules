@@ -60,6 +60,8 @@ su -c 'ls /sys/class/power_supply/battery/ | grep -iE "charg|suspend|limit|store
 
 ## 更新日志
 
+**v1.3**（2026-12-06）新增看门狗：守护进程被系统杀掉（低内存回收、手动 kill）后 20 秒内自动拉起。守护进程本身每轮循环都会复查状态，缺的只是“它还活着”这一环，现在由 `bin/charge-limit-watchdog.sh` 补上；卸载脚本会先停看门狗再停守护进程，`post-fs-data.sh` 顺带清 `charge-limit.wd.pid`。
+
 **v1.2**（2026-12-06）新增 `uninstall.sh`：卸载模块时结束守护进程、清掉 pid 锁，并把充电控制成“允许充电”恢复。之前卸载后进程会跑到下次重启才消失。
 
 **vv1.1**（2026-12-06）修复开机后守护进程退出、功能静默失效。
