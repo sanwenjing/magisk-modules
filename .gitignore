@@ -8,3 +8,6 @@ desktop.ini
 
 # 看门狗是构建产物，源码在 modules/_common/watchdog.sh.tpl
 modules/*/bin/*-watchdog.sh
+
+# 本地设备清单/别名（IP、序列号），永不入库
+*.local.*
