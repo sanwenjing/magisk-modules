@@ -4,15 +4,15 @@
 
 | 文件 | 模块 | 版本 | 作用 |
 | --- | --- | --- | --- |
-| `adb_wifi.zip` | 开机自启动无线调试 | 1.0.0 | 开机自动把 adb 切到 TCP 5555 |
-| `usb-rndis-auto-v1.4.zip` | USB RNDIS Auto | v1.2 | 插 USB 线自动开 RNDIS 网络共享，拔线恢复（v1.2 修复重启后不自动开启） |
-| `charge-limit-v1.3.zip` | 充电阈值 | v1.1 | 充到 80% 停、掉到 75% 恢复，护电池（v1.1 修守护进程退出） |
-| `otg-power-v1.4.zip` | OTG 供电 | v1.2 | 开机打开并保持 OTG 供电，检测到 device 模式自动让位（v1.2 修守护进程退出） |
-| `auto-hotspot-v1.3.zip` | 自动开热点 | v1.1 | 开机 / 插充电器自动开热点，当移动 WiFi（v1.1 修守护进程退出） |
-| `battery-hold-v1.3.zip` | 电量保持 | v1.1 | 假电池 / 直供电机器，把上报电量钉住，防止掉到 0 关机（v1.1 修守护进程退出） |
+| `adb_wifi-1.0.1.zip` | 开机自启动无线调试 | 1.0.1 | 开机把 adb 切到 TCP 5555；1.0.1 补卸载脚本，卸载后清掉 `persist.adb.tcp.port` |
+| `usb-rndis-auto-v1.6.zip` | USB RNDIS Auto | v1.6 | 插 USB 线自动开 RNDIS，拔线恢复 `mtp,adb`；v1.6 补 `ENABLE`、支持禁用自退 |
+| `charge-limit-v1.4.zip` | 充电阈值 | v1.4 | 充到 80% 停、掉到 75% 恢复；v1.4 停用/禁用时先放开充电再退出 |
+| `otg-power-v1.5.zip` | OTG 供电 | v1.5 | 开机保持 OTG 供电，检测到 device 模式让位；v1.5 停用/禁用时关 OTG 再退出 |
+| `auto-hotspot-v1.4.zip` | 自动开热点 | v1.4 | 开机 / 插充电器自动开热点；v1.4 停用/禁用时关热点再退出 |
+| `battery-hold-v1.4.zip` | 电量保持 | v1.4 | 假电池 / 直供电机器钉住上报电量；v1.4 停用/禁用时 `battery reset` 再退出 |
 | `usb-dialog-off-v1.0.zip` | USB 用途弹窗拦截 | v1.0 | 插 USB 不再弹“USB 用于”选择框，默认仅充电 |
 | `bt-auto-on-v1.3.zip` | 开机自动开蓝牙 | v1.3 | 开机后蓝牙没起来就自己打开，清掉 MIUI 的“刚关过不许开”节流 |
-| `tv-mode-v1.0.1.zip` | 电视模式（定时启动 App） | v1.0.1 | 每天 18:00–21:30 自动亮屏拉起指定 App，到点停 App + 熄屏，窗口外不管 |
+| `tv-mode-v1.0.2.zip` | 电视模式（定时启动 App） | v1.0.2 | 每天 18:00–21:30 自动亮屏拉起指定 App，到点停 App + 熄屏；v1.0.2 支持禁用自退 |
 
 各模块的详细说明、配置项和排错，见 `modules/<模块名>/README.md`。
 
@@ -24,19 +24,44 @@
 
 | 模块 | tag | 直链 |
 | --- | --- | --- |
-| 开机自启动无线调试 | `adb_wifi-v1.0.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/adb_wifi-v1.0.0) |
-| USB RNDIS Auto | `usb-rndis-auto-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.4) |
-| 充电阈值 | `charge-limit-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.3) |
-| OTG 供电 | `otg-power-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.4) |
-| 自动开热点 | `auto-hotspot-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.3) |
-| 电量保持 | `battery-hold-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/battery-hold-v1.3) |
+| 开机自启动无线调试 | `adb_wifi-v1.0.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/adb_wifi-v1.0.1) |
+| USB RNDIS Auto | `usb-rndis-auto-v1.6` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.6) |
+| 充电阈值 | `charge-limit-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.4) |
+| OTG 供电 | `otg-power-v1.5` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.5) |
+| 自动开热点 | `auto-hotspot-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.4) |
+| 电量保持 | `battery-hold-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/battery-hold-v1.4) |
 | USB 用途弹窗拦截 | `usb-dialog-off-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-dialog-off-v1.0) |
 | 开机自动开蓝牙 | `bt-auto-on-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/bt-auto-on-v1.3) |
-| 电视模式 | `tv-mode-v1.0.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/tv-mode-v1.0.1) |
+| 电视模式 | `tv-mode-v1.0.2` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/tv-mode-v1.0.2) |
 
 仓库根目录的 zip 和 release 里挂的是同一份文件，两边都能下。
 
-## 模块一：开机自启动无线调试（adb_wifi.zip）
+## Magisk 管理（禁用 / 启用 / 卸载）
+
+所有模块都是标准 Magisk 模块（`module.prop` + 脚本），在 Magisk App 里禁用、启用、卸载的行为一致。禁用后 Magisk 不会再执行该模块的 `post-fs-data.sh` / `service.sh`，重启后即完全不运行。
+
+两条停用路径：
+
+1. **Magisk 开关**（推荐彻底停用）：禁用后重启即不运行；不重启的话，从 v1.4/v1.5/v1.6/v1.0.2 起，守护进程与看门狗也会在 20~30 秒内发现模块目录里的 `disable` 标记，自己收尾退出，不用等重启。
+2. **配置里的 `ENABLE=0`**（只停行为，模块仍在状态里）：守护进程同样会收尾退出，看门狗也不会再拉起。
+
+各模块停用/卸载时会顺手做的事（不会把机器留在半截状态）：
+
+| 模块 | 停用（禁用或 `ENABLE=0`）时 | 卸载时 |
+| --- | --- | --- |
+| 电视模式 | 停 App + 熄屏 + 关屏幕常亮 | 同左，并清标记 |
+| USB RNDIS | 切回 `mtp,adb` | 同左 |
+| 充电阈值 | 先放开充电 | 把控制节点写回“允许充电” |
+| OTG 供电 | 关掉 OTG 供电 | 同左 |
+| 自动开热点 | 关掉热点 | 同左 |
+| 电量保持 | `battery reset` 恢复真实上报 | 同左 |
+| 开机自动开蓝牙 | 一次性动作，无需收尾 | 保持当前蓝牙状态 |
+| USB 弹窗拦截 | 一次性动作（改的是系统组件状态） | 组件 `pm enable` 回来、`miui.usb.dialog` 复位 |
+| 开机无线调试 | （模块不在运行，属性仍生效） | 清掉 `persist.adb.tcp.port` 并重启 adbd |
+
+最后两行是“一次性动作”类模块的固有特性：它们改的是持久状态，**禁用不会自动还原，要卸载才会**。
+
+## 模块一：开机自启动无线调试（adb_wifi-1.0.1.zip）
 
 模块 id `adbwifi`，作者 sanwenjing。
 
@@ -54,9 +79,9 @@ start adbd
 - 前提：手机和电脑在同一网段，且手机在「开发者选项」里已打开 USB 调试。
 - 注意：无线调试默认不鉴权以外的任何保护，别在公共网络上长期开着；不用时可以 Magisk 里停用模块重启。
 
-安装：Magisk → 模块 → 从本地安装 → 选 `adb_wifi.zip` → 重启。
+安装：Magisk → 模块 → 从本地安装 → 选 `adb_wifi-1.0.1.zip` → 重启。
 
-## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.4.zip）
+## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.6.zip）
 
 模块 id `usb_rndis_auto`，版本 v1.2（versionCode 3）。v1.2 修了一个重启后 RNDIS 不再自动开启的 bug：旧版只看 `/proc/<pid>` 是否存在来判断守护进程是否在跑，重启后 PID 被复用就会误判，直接退出。
 
@@ -87,24 +112,25 @@ su -c 'sh /data/adb/usb-rndis/ctl.sh status'   # 或 on / off
 
 ```
 magisk-modules/
-├── adb_wifi.zip                  # 早期模块，只有 zip
-├── usb-rndis-auto-v1.4.zip
-├── charge-limit-v1.3.zip         # 源码在 modules/charge-limit/，打包产物
-├── otg-power-v1.4.zip
-├── auto-hotspot-v1.3.zip
-├── battery-hold-v1.3.zip
+├── adb_wifi-1.0.1.zip
+├── usb-rndis-auto-v1.6.zip
+├── charge-limit-v1.4.zip         # 源码在 modules/charge-limit/，打包产物
+├── otg-power-v1.5.zip
+├── auto-hotspot-v1.4.zip
+├── battery-hold-v1.4.zip
 ├── usb-dialog-off-v1.0.zip
 ├── bt-auto-on-v1.3.zip
-├── tv-mode-v1.0.1.zip
+├── tv-mode-v1.0.2.zip
 ├── modules/
 │   ├── _common/
-│   │   └── watchdog.sh.tpl       # 看门狗模板，五个守护型模块共用这一份源码
+│   │   └── watchdog.sh.tpl       # 看门狗模板，六个带守护进程的模块共用这一份源码
 │   ├── charge-limit/             # module.prop + customize.sh + service.sh + bin/
 │   ├── otg-power/
 │   ├── auto-hotspot/
 │   ├── battery-hold/
 │   ├── usb-dialog-off/
 │   ├── bt-auto-on/
+│   ├── adb_wifi/                 # 1.0.1 起有源码（module.prop + post-fs-data.sh + uninstall.sh）
 │   ├── tv-mode/
 │   └── usb-rndis-auto/
 └── tools/build.ps1               # 渲染看门狗 + 把 modules/* 打包成根目录 zip
@@ -137,7 +163,7 @@ pwsh -File tools/build.ps1
 以 `charge-limit` 从 v1.0 升到 v1.1 为例：
 
 1. 改 `modules/charge-limit/module.prop` 里的 `version=v1.1`、`versionCode=2`
-2. `pwsh -File tools/build.ps1` 生成 `charge-limit-v1.3.zip`
+2. `pwsh -File tools/build.ps1` 生成 `charge-limit-<version>.zip`
 3. `git add -A && git commit -m "charge-limit v1.1: ..."`（钩子会把新 zip 同步到 NAS）
 4. `git push`，然后按 zip 名打 tag 并推送：
 
@@ -146,7 +172,7 @@ git tag charge-limit-v1.3
 git push origin charge-limit-v1.3
 ```
 
-5. 在 GitHub 上基于该 tag 新建 Release，把 `charge-limit-v1.3.zip` 拖进去
+5. 在 GitHub 上基于该 tag 新建 Release，把对应 zip 拖进去
 
 tag 名统一用「目录名-版本号」，和 zip 文件名保持一致；旧版本的 tag 和 Release 保留不动，方便回退。
 
@@ -161,7 +187,7 @@ tag 名统一用「目录名-版本号」，和 zip 文件名保持一致；旧�
 行为：
 
 - 只复制内容有变化的 zip（用 `cmp` 比较），同名的旧文件会被覆盖，所以文件名必须带版本号。
-- 同一个模块只留最新版：`<模块名>-vX.Y.zip` 前缀相同的旧版本会从共享目录删掉；`adb_wifi.zip` 这种固定名不参与清理。历史版本仍在 Release 里。
+- 同一个模块只留最新版：`<模块名>-vX.Y.zip` 前缀相同的旧版本会从共享目录删掉（按版本号排序取最大）。历史版本仍在 Release 里。
 - 共享目录不可达时安静跳过，不影响提交。
 - 源码比 zip 新会打印提示，提醒你先跑 `tools/build.ps1`（不会自动打包，避免提交后工作区变脏）。
 - 日志在 `.git/mirror.log`。

@@ -5,13 +5,20 @@
 CONF=/data/adb/otg-power.conf
 LOG=/data/adb/otg-power.log
 PIDF=/data/adb/otg-power.pid
+MDIR=${0%/*}/..          # 模块目录，用来识别 Magisk 的禁用标记
 
-[ -f "$CONF" ] && . "$CONF"
+load_conf() {
+    [ -f "$CONF" ] && . "$CONF"
+    [ -z "$ENABLE" ]        && ENABLE=1
+    [ -z "$MODE" ]          && MODE=auto
+    [ -z "$INTERVAL" ]      && INTERVAL=30
+    [ -z "$STARTUP_DELAY" ] && STARTUP_DELAY=20
+    [ -z "$OTG_PATH" ]      && OTG_PATH=auto
+    return 0
+}
 
-[ -z "$MODE" ]          && MODE=auto
-[ -z "$INTERVAL" ]      && INTERVAL=30
-[ -z "$STARTUP_DELAY" ] && STARTUP_DELAY=20
-[ -z "$OTG_PATH" ]      && OTG_PATH=auto
+load_conf
+
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"
@@ -106,10 +113,26 @@ fi
 
 last=""
 
+# 模块被禁用 / 配置 ENABLE=0：关掉 OTG 供电并退出
+shutdown() {
+    log "收尾：$1 -> 关闭 OTG 并退出"
+    otg_off 2>/dev/null
+    rm -f "$PIDF"
+    exit 0
+}
+
+check_stop() {
+    [ -f "$MDIR/disable" ] && shutdown "模块已在 Magisk 里被禁用"
+    [ "$ENABLE" = "0" ] && shutdown "配置 ENABLE=0"
+    return 0
+}
+
 if [ "$MODE" = "keep" ]; then
     otg_on
     log "started, mode=keep node=$N (no device-mode check)"
     while true; do
+        load_conf
+        check_stop
         sleep "$INTERVAL"
         otg_on 2>/dev/null
     done
@@ -126,6 +149,8 @@ fi
 log "started, mode=auto node=$N"
 
 while true; do
+    load_conf
+    check_stop
     if device_mode; then
         if [ "$last" != "dev" ]; then
             otg_off 2>/dev/null

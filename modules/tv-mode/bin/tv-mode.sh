@@ -4,6 +4,7 @@
 #   窗口结束：force-stop 掉 App + 熄屏
 #   窗口外：什么都不做
 MODDIR=${0%/*}
+MDIR="$MODDIR/.."        # 模块目录，用来识别 Magisk 的禁用标记
 CONF=/data/adb/tv-mode.conf
 LOG=/data/adb/tv-mode.log
 PIDF=/data/adb/tv-mode.pid
@@ -138,17 +139,25 @@ while true; do
         continue
     fi
 
-    if [ "$ENABLE" = "0" ]; then
-        # 被关掉了：如果之前是我们开着的，收尾
+    # 在 Magisk 里被禁用 / 配置 ENABLE=0：收尾后彻底退出（不要空转）
+    if [ -f "$MDIR/disable" ] || [ "$ENABLE" = "0" ]; then
+        if [ -f "$MDIR/disable" ]; then
+            why="模块已在 Magisk 里被禁用（或正在卸载）"
+        else
+            why="配置 ENABLE=0"
+        fi
         if [ -f "$MARK" ]; then
-            log "配置已停用，收尾：停 App + 熄屏"
+            log "收尾：$why -> 停 App + 熄屏"
             stop_app
             [ "$SLEEP_ON_END" = "1" ] && sleep_screen
             set_stayon false
             rm -f "$MARK"
+        else
+            log "收尾：$why -> 退出（当前不在窗口内，无需停 App）"
+            set_stayon false
         fi
-        sleep 60
-        continue
+        rm -f "$PIDF"
+        exit 0
     fi
 
     if in_window; then

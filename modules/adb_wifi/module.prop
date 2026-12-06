@@ -1,0 +1,6 @@
+id=adbwifi
+name=开机自启动无线调试
+version=1.0.1
+versionCode=3
+author=sanwenjing
+description=开机把 adb 切到 TCP 5555，拔线也能无线调试。卸载会把 persist.adb.tcp.port 清掉，恢复成默认（只走 USB）。

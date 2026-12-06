@@ -1,6 +1,6 @@
 id=charge_limit
 name=充电阈值
-version=v1.3
-versionCode=4
+version=v1.4
+versionCode=5
 author=sanwenjing
 description=电量到达上限自动停充，降到下限自动恢复，减少长期满电对电池的损耗。配置文件 /data/adb/charge-limit.conf，日志 /data/adb/charge-limit.log。

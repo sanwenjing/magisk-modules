@@ -8,13 +8,20 @@ LOG=/data/adb/charge-limit.log
 PIDF=/data/adb/charge-limit.pid
 CAP=/sys/class/power_supply/battery/capacity
 STAT=/sys/class/power_supply/battery/status
+MDIR=${0%/*}/..          # 模块目录，用来识别 Magisk 的禁用标记
 
-[ -f "$CONF" ] && . "$CONF"
+load_conf() {
+    [ -f "$CONF" ] && . "$CONF"
+    [ -z "$ENABLE" ]   && ENABLE=1
+    [ -z "$UPPER" ]    && UPPER=80
+    [ -z "$LOWER" ]    && LOWER=75
+    [ -z "$INTERVAL" ] && INTERVAL=30
+    [ -z "$CONTROL" ]  && CONTROL=auto
+    return 0
+}
 
-[ -z "$UPPER" ]    && UPPER=80
-[ -z "$LOWER" ]    && LOWER=75
-[ -z "$INTERVAL" ] && INTERVAL=30
-[ -z "$CONTROL" ]  && CONTROL=auto
+load_conf
+
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"
@@ -131,7 +138,23 @@ goal=start
 applied=""
 round=0
 
+# 模块被禁用 / 配置 ENABLE=0：放开充电并退出，别把机器留在“停充”状态
+shutdown() {
+    log "收尾：$1 -> 放开充电并退出"
+    write_ctrl "$CTRL" start 2>/dev/null
+    rm -f "$PIDF"
+    exit 0
+}
+
+check_stop() {
+    [ -f "$MDIR/disable" ] && shutdown "模块已在 Magisk 里被禁用"
+    [ "$ENABLE" = "0" ] && shutdown "配置 ENABLE=0"
+    return 0
+}
+
 while true; do
+    load_conf
+    check_stop
     cap=$(cat "$CAP" 2>/dev/null)
     st=$(cat "$STAT" 2>/dev/null)
     round=$((round + 1))
