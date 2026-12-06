@@ -53,5 +53,27 @@ for z in "$REPO"/*.zip; do
     fi
 done
 
+# 同一个模块只留最新版：<模块名>-vX.Y.zip 这类带版本号的包，把同前缀的旧版删掉。
+# 形如 adb_wifi.zip 的固定名包不参与清理。Release 里仍然保留全部历史版本。
+prune() {
+    for z in "$REPO"/*.zip; do
+        [ -f "$z" ] || continue
+        n=$(basename "$z")
+        case "$n" in
+            *-v[0-9]*.zip) ;;
+            *) continue ;;
+        esac
+        prefix=${n%-v*}
+        for old in "$MIRROR_DIR/$prefix"-v[0-9]*.zip; do
+            [ -f "$old" ] || continue
+            o=$(basename "$old")
+            [ "$o" = "$n" ] && continue
+            rm -f "$old" && { say "pruned $o"; echo "已清理共享目录里的旧版：$o"; }
+        done
+    done
+}
+
+prune
+
 [ "$copied" -eq 0 ] && say "nothing changed"
 exit 0
