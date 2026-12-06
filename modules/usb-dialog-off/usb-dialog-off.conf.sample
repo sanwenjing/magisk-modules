@@ -1,0 +1,15 @@
+# USB 用途弹窗拦截配置
+
+# 1=启用 0=停用（停用后重启即可恢复弹窗）
+ENABLE=1
+
+# 要禁用的组件，空格分隔。
+# 默认值覆盖 MIUI（Redmi/小米）和 AOSP 两种实现：
+#   MIUI  : com.android.settings/.connecteddevice.usb.UsbModeChooserActivity
+#           com.android.settings/.connecteddevice.usb.UsbModeChooserReceiver
+#   AOSP  : com.android.settings/.UsbConfirmActivity
+# 组件不存在时 pm 会报错，脚本会跳过并记日志，不影响其他项。
+COMPS="com.android.settings/.connecteddevice.usb.UsbModeChooserActivity com.android.settings/.connecteddevice.usb.UsbModeChooserReceiver com.android.settings/.UsbConfirmActivity"
+
+# 1=同时把 MIUI 的 miui.usb.dialog 属性置 0（双保险，非 MIUI 环境也无害）
+SET_PROP=1
