@@ -1,0 +1,6 @@
+id=otg_power
+name=OTG 供电
+version=v1.0
+versionCode=1
+author=sanwenjing
+description=开机后自动打开 OTG 供电并保持，用于带 USB 网卡、U 盘、外置硬盘、键鼠等设备。配置文件 /data/adb/otg-power.conf，日志 /data/adb/otg-power.log。

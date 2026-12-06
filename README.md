@@ -1,13 +1,18 @@
 # magisk-modules
 
-个人自用的 Magisk 模块合集，两个模块都直接以 Magisk 可刷入的 zip 形式放在仓库根目录，下载后照常「从本地安装」即可。
+个人自用的 Magisk 模块合集。根目录的 zip 可以直接刷，`modules/` 下是源码，改完用 `tools/build.ps1` 重新打包。
 
 | 文件 | 模块 | 版本 | 作用 |
 | --- | --- | --- | --- |
 | `adb_wifi.zip` | 开机自启动无线调试 | 1.0.0 | 开机自动把 adb 切到 TCP 5555 |
 | `usb-rndis-auto-v1.1.zip` | USB RNDIS Auto | v1.1 | 插 USB 线自动开 RNDIS 网络共享，拔线恢复 |
+| `charge-limit-v1.0.zip` | 充电阈值 | v1.0 | 充到 80% 停、掉到 75% 恢复，护电池 |
+| `otg-power-v1.0.zip` | OTG 供电 | v1.0 | 开机打开并保持 OTG 供电，长期带外设 |
+| `auto-hotspot-v1.0.zip` | 自动开热点 | v1.0 | 开机 / 插充电器自动开热点，当移动 WiFi |
 
-## 1. 开机自启动无线调试（adb_wifi.zip）
+各模块的详细说明、配置项和排错，见 `modules/<模块名>/README.md`。
+
+## 模块一：开机自启动无线调试（adb_wifi.zip）
 
 模块 id `adbwifi`，作者 sanwenjing@163.com。
 
@@ -27,7 +32,7 @@ start adbd
 
 安装：Magisk → 模块 → 从本地安装 → 选 `adb_wifi.zip` → 重启。
 
-## 2. USB RNDIS Auto（usb-rndis-auto-v1.1.zip）
+## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.1.zip）
 
 模块 id `usb_rndis_auto`，版本 v1.1（versionCode 2）。
 
@@ -53,6 +58,38 @@ su -c 'sh /data/adb/usb-rndis/ctl.sh status'   # 或 on / off
 电脑侧会出现 RNDIS 网卡，手机 `rndis0` 为 `192.168.42.129`，电脑自动拿 `192.168.42.x`，网关即手机。
 
 完整说明（含常见问题、卸载、目录结构）见 zip 内 `README.md`。
+
+## 目录结构
+
+```
+magisk-modules/
+├── adb_wifi.zip                  # 早期模块，只有 zip
+├── usb-rndis-auto-v1.1.zip       # 早期模块，只有 zip
+├── charge-limit-v1.0.zip         # 源码在 modules/charge-limit/，打包产物
+├── otg-power-v1.0.zip
+├── auto-hotspot-v1.0.zip
+├── modules/
+│   ├── charge-limit/             # module.prop + customize.sh + service.sh + bin/
+│   ├── otg-power/
+│   └── auto-hotspot/
+└── tools/build.ps1               # 把 modules/* 打包成根目录 zip
+```
+
+## 自己改和打包
+
+```powershell
+# 改完 modules/<name>/ 下的脚本后
+pwsh -File tools/build.ps1
+```
+
+脚本会读每个模块的 `module.prop` 拿 `version`，生成 `<目录名>-<version>.zip`，压缩包内根目录就是模块根（`module.prop`、`service.sh` 直接在顶层），Magisk 能直接刷。
+
+写脚本的几个约定：
+
+- 文件必须是 **UTF-8 无 BOM**，带 BOM 的 `#!/system/bin/sh` 会导致脚本无法执行。
+- 脚本里不要用 `local`、数组，Android 的 mksh 不支持。
+- 所有日志写 `/data/adb/<模块名>.log`，方便 `tail -f`。
+- 守护进程要写 pid 文件做单实例保护。
 
 ## 许可
 
