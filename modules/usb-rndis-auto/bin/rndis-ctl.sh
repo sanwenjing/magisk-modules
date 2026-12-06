@@ -41,14 +41,20 @@ has_func() {
     return 1
 }
 
-# 选择可用的网络功能：优先 RNDIS，其次 NCM/ECM
-pick_net_func() {
+# 候选功能顺序：优先项在前，其余按 rndis→ncm→ecm 兜底
+# 注意：configfs 的 functions 列表只能当参考。部分 ROM（如高通机型）的 rndis
+# 由 init 按需创建，列表里查不到但实际可用；反过来 ncm 可能建出网卡却没有人
+# 给它配 IP。所以这里不按探测结果剔除候选，能不能用一律以「网卡是否拿到 IP」判定。
+net_func_candidates() {
     local want
     for want in "$PREFER_IFACE" rndis ncm ecm; do
-        has_func "$want" && { echo "$want"; return 0; }
-    done
-    echo ""
-    return 1
+        [ -n "$want" ] && echo "$want"
+    done | awk '!seen[$0]++'
+}
+
+# 首选功能（写 mark 用）
+pick_net_func() {
+    net_func_candidates | head -1
 }
 
 # 网卡是否已起来（有 IPv4 地址或 UP）
@@ -67,8 +73,17 @@ net_iface_exists() {
     return 1
 }
 
+# 网卡是否真的拿到了 IPv4 地址（只有设备存在不算数：ncm 可能建出 DOWN 的 usb0）
+net_iface_has_ip() {
+    local n
+    for n in rndis0 usb0 ncm0; do
+        ip -4 addr show "$n" 2>/dev/null | grep -q "inet " && return 0
+    done
+    return 1
+}
+
 enable_ok() {
-    net_iface_exists
+    net_iface_has_ip
 }
 
 # ---------- 开启 ----------
@@ -80,53 +95,51 @@ cur_has_net() {
     return 1
 }
 
-# 功能与网卡是否都正常：属性里有网络功能，且 rndis0/usb0/ncm0 设备存在
+# 功能与网卡是否都正常：属性里有网络功能，且 rndis0/usb0/ncm0 已经拿到 IP
 net_healthy() {
-    cur_has_net && net_iface_exists
+    cur_has_net && net_iface_has_ip
 }
 
 # 重建：网卡对象可能已经消失，只改属性不会把它带回来，必须走 svc 让 init/netd 重新建
 rebuild_func() {
     local func
-    func=$(pick_net_func)
-    if [ -z "$func" ]; then
-        log "失败：内核未提供 rndis/ncm/ecm 任一 USB 网络功能，无法开启"
-        return 1
-    fi
+    log "功能异常（config=$(getprop sys.usb.config)），逐个候选重建"
 
-    log "功能异常（config=$(getprop sys.usb.config)），重建 $func"
+    for func in $(net_func_candidates); do
+        if command -v svc >/dev/null 2>&1; then
+            svc usb setFunctions "$func" >/dev/null 2>&1
+            sleep 4
+            if net_healthy; then
+                log "成功：svc 重建为 $func，config=$(getprop sys.usb.config)"
+                echo "$func" > /data/adb/usb-rndis.mark
+                return 0
+            fi
+        fi
 
-    if command -v svc >/dev/null 2>&1; then
-        svc usb setFunctions "$func" >/dev/null 2>&1
-        sleep 4
+        # 兜底：先写属性让 init 重配 gadget，再补一次 svc 让 netd 把网卡建出来
+        setprop sys.usb.config "$func,adb" 2>/dev/null
+        setprop sys.usb.ffs.ready 1 2>/dev/null
+        sleep 3
+        if command -v svc >/dev/null 2>&1; then
+            svc usb setFunctions "$func" >/dev/null 2>&1
+            sleep 4
+        fi
         if net_healthy; then
-            log "成功：svc 重建，config=$(getprop sys.usb.config)"
+            log "成功：setprop+svc 重建为 $func，config=$(getprop sys.usb.config)"
             echo "$func" > /data/adb/usb-rndis.mark
             return 0
         fi
-    fi
 
-    # 兜底：先写属性让 init 重配 gadget，再补一次 svc 让 netd 把网卡建出来
-    setprop sys.usb.config "$func,adb" 2>/dev/null
-    setprop sys.usb.ffs.ready 1 2>/dev/null
-    sleep 3
-    if command -v svc >/dev/null 2>&1; then
-        svc usb setFunctions "$func" >/dev/null 2>&1
-        sleep 4
-    fi
-    if net_healthy; then
-        log "成功：setprop+svc 重建，config=$(getprop sys.usb.config)"
-        echo "$func" > /data/adb/usb-rndis.mark
-        return 0
-    fi
+        log "$func 重建未成功（config=$(getprop sys.usb.config)），换下一个候选"
+    done
 
-    log "失败：网卡仍未出现（config=$(getprop sys.usb.config)）"
+    log "失败：所有候选功能均未恢复"
     return 1
 }
 
 do_on() {
-    local func
-    # 功能和网卡都在才叫正常；只剩其一（属性被改回 adb、或网卡被拆掉）都算异常
+    local func cfg
+    # 属性和 IP 都在才叫正常；只剩其一（属性被改回 adb、或网卡建出来却没 IP）都算异常
     if net_healthy; then
         log "网卡已在工作，跳过开启"
         echo "$(pick_net_func)" > /data/adb/usb-rndis.mark
@@ -136,50 +149,48 @@ do_on() {
         rebuild_func && return 0
     fi
 
-    func=$(pick_net_func)
-    if [ -z "$func" ]; then
-        log "失败：内核未提供 rndis/ncm/ecm 任一 USB 网络功能，无法开启"
-        return 1
-    fi
-    log "准备开启，选用功能: $func"
+    log "准备开启，候选顺序: $(net_func_candidates | tr '\n' ' ')"
 
     # 方法 1：Android 11+ 官方 tethering 命令，会同时建网卡 + 起 NAT/DHCP
     if command -v cmd >/dev/null 2>&1; then
         cmd tethering start --usb >/dev/null 2>&1
         sleep 3
-        if enable_ok; then
+        if net_healthy; then
             log "成功：cmd tethering start --usb"
-            echo "$func" > /data/adb/usb-rndis.mark
+            echo "$(pick_net_func)" > /data/adb/usb-rndis.mark
             return 0
         fi
         log "cmd tethering 未生效，换下一种方式"
     fi
 
-    # 方法 2：svc 接口（Android 7~11 常见）
-    if command -v svc >/dev/null 2>&1; then
-        svc usb setFunctions "$func" >/dev/null 2>&1
+    # 方法 2/3：按候选顺序逐个试 svc，再兜底改 sys.usb.config
+    for func in $(net_func_candidates); do
+        if command -v svc >/dev/null 2>&1; then
+            svc usb setFunctions "$func" >/dev/null 2>&1
+            sleep 4
+            if net_healthy; then
+                log "成功：svc usb setFunctions $func"
+                echo "$func" > /data/adb/usb-rndis.mark
+                return 0
+            fi
+        fi
+
+        # 兜底：直接改 sys.usb.config，由 init 的 usb 脚本重建 configfs
+        cfg="$func"
+        [ "$(getprop sys.usb.config | grep -c adb)" -gt 0 ] && cfg="$func,adb"
+        setprop sys.usb.config "$cfg" 2>/dev/null
+        setprop sys.usb.ffs.ready 1 2>/dev/null
         sleep 3
-        if enable_ok; then
-            log "成功：svc usb setFunctions $func"
+        if net_healthy; then
+            log "成功：setprop sys.usb.config $cfg"
             echo "$func" > /data/adb/usb-rndis.mark
             return 0
         fi
-        log "svc usb 未生效，换下一种方式"
-    fi
 
-    # 方法 3：直接改 sys.usb.config，由 init 的 usb 脚本重建 configfs
-    local cfg="$func"
-    [ "$(getprop sys.usb.config | grep -c adb)" -gt 0 ] && cfg="$func,adb"
-    setprop sys.usb.config "$cfg" 2>/dev/null
-    setprop sys.usb.ffs.ready 1 2>/dev/null
-    sleep 3
-    if enable_ok; then
-        log "成功：setprop sys.usb.config $cfg"
-        echo "$func" > /data/adb/usb-rndis.mark
-        return 0
-    fi
+        log "$func 未生效（config=$(getprop sys.usb.config)），换下一个候选"
+    done
 
-    log "失败：三种方式均未生效，可用 'rndis-ctl.sh status' 查看现场"
+    log "失败：所有候选功能均未生效，可用 'rndis-ctl.sh status' 查看现场"
     return 1
 }
 
