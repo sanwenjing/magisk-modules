@@ -1,0 +1,18 @@
+# USB RNDIS Auto 配置文件
+# 修改后重启手机生效（或执行：su -c "kill $(cat /data/adb/usb-rndis/watch.pid)" 再重启模块服务）
+
+# 是否自动开启：1=插线自动开 RNDIS，0=只记录日志不动作
+AUTO_ON=1
+
+# 拔线后是否恢复原 USB 模式（mtp,adb）。1=恢复，0=保持 RNDIS 配置
+RESTORE_ON_UNPLUG=1
+
+# 优先使用的 USB 网络功能：rndis / ncm / ecm
+# 内核没有 rndis 时会自动按 rndis→ncm→ecm 顺序回退
+PREFER_IFACE=rndis
+
+# 轮询间隔（秒）
+POLL_INTERVAL=2
+
+# 连续断开多少秒才判定为"真的拔线"（要大于切换功能的重新枚举耗时，建议 10~20）
+DETACH_SECONDS=15

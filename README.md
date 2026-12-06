@@ -5,7 +5,7 @@
 | 文件 | 模块 | 版本 | 作用 |
 | --- | --- | --- | --- |
 | `adb_wifi.zip` | 开机自启动无线调试 | 1.0.0 | 开机自动把 adb 切到 TCP 5555 |
-| `usb-rndis-auto-v1.1.zip` | USB RNDIS Auto | v1.1 | 插 USB 线自动开 RNDIS 网络共享，拔线恢复 |
+| `usb-rndis-auto-v1.2.zip` | USB RNDIS Auto | v1.2 | 插 USB 线自动开 RNDIS 网络共享，拔线恢复（v1.2 修复重启后不自动开启） |
 | `charge-limit-v1.0.zip` | 充电阈值 | v1.0 | 充到 80% 停、掉到 75% 恢复，护电池 |
 | `otg-power-v1.1.zip` | OTG 供电 | v1.1 | 开机打开并保持 OTG 供电，检测到 device 模式自动让位 |
 | `auto-hotspot-v1.0.zip` | 自动开热点 | v1.0 | 开机 / 插充电器自动开热点，当移动 WiFi |
@@ -23,7 +23,7 @@
 | 模块 | tag | 直链 |
 | --- | --- | --- |
 | 开机自启动无线调试 | `adb_wifi-v1.0.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/adb_wifi-v1.0.0) |
-| USB RNDIS Auto | `usb-rndis-auto-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.1) |
+| USB RNDIS Auto | `usb-rndis-auto-v1.2` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.2) |
 | 充电阈值 | `charge-limit-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.0) |
 | OTG 供电 | `otg-power-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.1) |
 | 自动开热点 | `auto-hotspot-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.0) |
@@ -52,9 +52,9 @@ start adbd
 
 安装：Magisk → 模块 → 从本地安装 → 选 `adb_wifi.zip` → 重启。
 
-## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.1.zip）
+## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.2.zip）
 
-模块 id `usb_rndis_auto`，版本 v1.1（versionCode 2）。
+模块 id `usb_rndis_auto`，版本 v1.2（versionCode 3）。v1.2 修了一个重启后 RNDIS 不再自动开启的 bug：旧版只看 `/proc/<pid>` 是否存在来判断守护进程是否在跑，重启后 PID 被复用就会误判，直接退出。
 
 插上 USB 数据线时自动开启 RNDIS 网络共享（手机当 USB 网卡给电脑上网），拔线后自动恢复原来的 MTP + ADB 模式。
 
@@ -84,7 +84,7 @@ su -c 'sh /data/adb/usb-rndis/ctl.sh status'   # 或 on / off
 ```
 magisk-modules/
 ├── adb_wifi.zip                  # 早期模块，只有 zip
-├── usb-rndis-auto-v1.1.zip       # 早期模块，只有 zip
+├── usb-rndis-auto-v1.2.zip
 ├── charge-limit-v1.0.zip         # 源码在 modules/charge-limit/，打包产物
 ├── otg-power-v1.1.zip
 ├── auto-hotspot-v1.0.zip
@@ -95,7 +95,8 @@ magisk-modules/
 │   ├── otg-power/
 │   ├── auto-hotspot/
 │   ├── battery-hold/
-│   └── usb-dialog-off/
+│   ├── usb-dialog-off/
+│   └── usb-rndis-auto/
 └── tools/build.ps1               # 把 modules/* 打包成根目录 zip
 ```
 
