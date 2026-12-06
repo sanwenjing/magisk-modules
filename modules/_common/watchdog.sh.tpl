@@ -1,11 +1,11 @@
 #!/system/bin/sh
-# 看门狗：otg-power 的守护进程被系统杀掉（低内存回收、手动 kill、崩溃）后自动拉起。
+# 看门狗：__NAME__ 的守护进程被系统杀掉（低内存回收、手动 kill、崩溃）后自动拉起。
 # 守护进程自己会在每轮循环里复查状态，这里只负责“它还活着”。
 MODDIR=${0%/*}
-LOG=/data/adb/otg-power.log
-PIDF=/data/adb/otg-power.pid
-WD_PID=/data/adb/otg-power.wd.pid
-DAEMON="$MODDIR/otg-power.sh"   # 本脚本就在 bin/ 里
+LOG=/data/adb/__NAME__.log
+PIDF=/data/adb/__NAME__.pid
+WD_PID=/data/adb/__NAME__.wd.pid
+DAEMON="$MODDIR/__NAME__.sh"   # 本脚本就在 bin/ 里
 INTERVAL=20
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] [wd] $*" >> "$LOG"; }
@@ -16,7 +16,7 @@ alive() {
     [ -n "$p" ] && [ -d "/proc/$p" ] || return 1
     c=$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)
     case "$c" in
-        *otg-power.sh*) return 0 ;;
+        *__NAME__.sh*) return 0 ;;
     esac
     return 1
 }
@@ -27,7 +27,7 @@ if [ -f "$WD_PID" ]; then
     if [ -n "$old" ] && [ -d "/proc/$old" ]; then
         c=$(tr '\0' ' ' < "/proc/$old/cmdline" 2>/dev/null)
         case "$c" in
-            *otg-power-watchdog*) exit 0 ;;
+            *__NAME__-watchdog*) exit 0 ;;
         esac
     fi
 fi
