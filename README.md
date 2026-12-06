@@ -10,6 +10,7 @@
 | `otg-power-v1.1.zip` | OTG 供电 | v1.1 | 开机打开并保持 OTG 供电，检测到 device 模式自动让位 |
 | `auto-hotspot-v1.0.zip` | 自动开热点 | v1.0 | 开机 / 插充电器自动开热点，当移动 WiFi |
 | `battery-hold-v1.0.zip` | 电量保持 | v1.0 | 假电池 / 直供电机器，把上报电量钉住，防止掉到 0 关机 |
+| `usb-dialog-off-v1.0.zip` | USB 用途弹窗拦截 | v1.0 | 插 USB 不再弹“USB 用于”选择框，默认仅充电 |
 
 各模块的详细说明、配置项和排错，见 `modules/<模块名>/README.md`。
 
@@ -27,6 +28,7 @@
 | OTG 供电 | `otg-power-v1.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.1) |
 | 自动开热点 | `auto-hotspot-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.0) |
 | 电量保持 | `battery-hold-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/battery-hold-v1.0) |
+| USB 用途弹窗拦截 | `usb-dialog-off-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-dialog-off-v1.0) |
 
 仓库根目录的 zip 和 release 里挂的是同一份文件，两边都能下。
 
@@ -87,11 +89,13 @@ magisk-modules/
 ├── otg-power-v1.1.zip
 ├── auto-hotspot-v1.0.zip
 ├── battery-hold-v1.0.zip
+├── usb-dialog-off-v1.0.zip
 ├── modules/
 │   ├── charge-limit/             # module.prop + customize.sh + service.sh + bin/
 │   ├── otg-power/
 │   ├── auto-hotspot/
-│   └── battery-hold/
+│   ├── battery-hold/
+│   └── usb-dialog-off/
 └── tools/build.ps1               # 把 modules/* 打包成根目录 zip
 ```
 

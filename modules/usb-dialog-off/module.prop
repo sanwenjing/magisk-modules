@@ -1,0 +1,6 @@
+id=usb_dialog_off
+name=USB 用途弹窗拦截
+version=v1.0
+versionCode=1
+author=sanwenjing
+description=插 USB 时不再弹“USB 用于：仅限充电/传输文件/传输照片”的选择框，默认保持仅充电，需要时去设置里手动切换。配置文件 /data/adb/usb-dialog-off.conf，日志 /data/adb/usb-dialog-off.log。
