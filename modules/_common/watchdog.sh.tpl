@@ -30,7 +30,7 @@ alive() {
     [ -n "$p" ] && [ -d "/proc/$p" ] || return 1
     c=$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)
     case "$c" in
-        *__DAEMON_FILE__*) return 0 ;;
+        *__DAEMON_PATTERN__*) return 0 ;;
     esac
     return 1
 }

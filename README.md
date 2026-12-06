@@ -5,7 +5,7 @@
 | 文件 | 模块 | 版本 | 作用 |
 | --- | --- | --- | --- |
 | `adb_wifi-1.0.1.zip` | 开机自启动无线调试 | 1.0.1 | 开机把 adb 切到 TCP 5555；1.0.1 补卸载脚本，卸载后清掉 `persist.adb.tcp.port` |
-| `usb-rndis-auto-v1.7.zip` | USB RNDIS Auto | v1.7 | 插 USB 线自动开 RNDIS，拔线恢复 `mtp,adb`；v1.7 补 `ENABLE`、支持禁用自退、补看门狗 |
+| `usb-rndis-auto-v1.8.zip` | USB RNDIS Auto | v1.8 | 插 USB 线自动开 RNDIS，拔线恢复 `mtp,adb`；v1.8 补 `ENABLE`、支持禁用自退、补看门狗（修 v1.7 的进程匹配 bug） |
 | `charge-limit-v1.4.zip` | 充电阈值 | v1.4 | 充到 80% 停、掉到 75% 恢复；v1.4 停用/禁用时先放开充电再退出 |
 | `otg-power-v1.5.zip` | OTG 供电 | v1.5 | 开机保持 OTG 供电，检测到 device 模式让位；v1.5 停用/禁用时关 OTG 再退出 |
 | `auto-hotspot-v1.4.zip` | 自动开热点 | v1.4 | 开机 / 插充电器自动开热点；v1.4 停用/禁用时关热点再退出 |
@@ -25,7 +25,7 @@
 | 模块 | tag | 直链 |
 | --- | --- | --- |
 | 开机自启动无线调试 | `adb_wifi-v1.0.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/adb_wifi-v1.0.1) |
-| USB RNDIS Auto | `usb-rndis-auto-v1.7` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.7) |
+| USB RNDIS Auto | `usb-rndis-auto-v1.8` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.8) |
 | 充电阈值 | `charge-limit-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.4) |
 | OTG 供电 | `otg-power-v1.5` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.5) |
 | 自动开热点 | `auto-hotspot-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.4) |
@@ -81,7 +81,7 @@ start adbd
 
 安装：Magisk → 模块 → 从本地安装 → 选 `adb_wifi-1.0.1.zip` → 重启。
 
-## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.7.zip）
+## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.8.zip）
 
 模块 id `usb_rndis_auto`，版本 v1.2（versionCode 3）。v1.2 修了一个重启后 RNDIS 不再自动开启的 bug：旧版只看 `/proc/<pid>` 是否存在来判断守护进程是否在跑，重启后 PID 被复用就会误判，直接退出。
 
@@ -113,7 +113,7 @@ su -c 'sh /data/adb/usb-rndis/ctl.sh status'   # 或 on / off
 ```
 magisk-modules/
 ├── adb_wifi-1.0.1.zip
-├── usb-rndis-auto-v1.7.zip
+├── usb-rndis-auto-v1.8.zip
 ├── charge-limit-v1.4.zip         # 源码在 modules/charge-limit/，打包产物
 ├── otg-power-v1.5.zip
 ├── auto-hotspot-v1.4.zip

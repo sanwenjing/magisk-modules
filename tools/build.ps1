@@ -43,11 +43,12 @@ Get-ChildItem $modRoot -Directory | ForEach-Object {
         # 默认：守护进程名与日志/配置/pid 都按模块目录名推导；
         # 名字不一致的模块（如 usb-rndis-auto → bin/usb-rndis-watch.sh）在模块目录放 watchdog.env 覆盖
         $vars = [ordered]@{
-            DAEMON_FILE = "$($_.Name).sh"
-            LOG         = "/data/adb/$($_.Name).log"
-            PIDF        = "/data/adb/$($_.Name).pid"
-            WD_PID      = "/data/adb/$($_.Name).wd.pid"
-            CONF        = "/data/adb/$($_.Name).conf"
+            DAEMON_FILE    = "$($_.Name).sh"
+            DAEMON_PATTERN = "$($_.Name).sh"
+            LOG            = "/data/adb/$($_.Name).log"
+            PIDF           = "/data/adb/$($_.Name).pid"
+            WD_PID         = "/data/adb/$($_.Name).wd.pid"
+            CONF           = "/data/adb/$($_.Name).conf"
         }
         $envFile = Join-Path $dir 'watchdog.env'
         if (Test-Path $envFile) {
