@@ -36,6 +36,8 @@ su -c 'ls /config/usb_gadget/g1/functions; echo ---; cat /sys/class/udc/*/state'
 
 ## 更新日志
 
+**v1.3**（2026-12-06）新增 `uninstall.sh`：卸载模块时结束守护进程、清掉 pid 锁，并把USB 功能成默认的 `mtp,adb`恢复。之前卸载后进程会跑到下次重启才消失。
+
 **v1.2**（2026-12-06）修复重启后 RNDIS 不自动开启。
 
 现象：重启后 `sys.usb.config` 停在 `adb`，日志里没有新的 `[watch] 启动`，进程也不在。
