@@ -1,0 +1,6 @@
+id=my_module
+name=模块中文名
+version=v1.0
+versionCode=1
+author=sanwenjing
+description=一句话说清做什么；配置在 /data/adb/my-module.conf，日志 /data/adb/my-module.log。

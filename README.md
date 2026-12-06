@@ -5,14 +5,14 @@
 | 文件 | 模块 | 版本 | 作用 |
 | --- | --- | --- | --- |
 | `adb_wifi-1.0.1.zip` | 开机自启动无线调试 | 1.0.1 | 开机把 adb 切到 TCP 5555；1.0.1 补卸载脚本，卸载后清掉 `persist.adb.tcp.port` |
-| `usb-rndis-auto-v1.6.zip` | USB RNDIS Auto | v1.6 | 插 USB 线自动开 RNDIS，拔线恢复 `mtp,adb`；v1.6 补 `ENABLE`、支持禁用自退 |
+| `usb-rndis-auto-v1.7.zip` | USB RNDIS Auto | v1.7 | 插 USB 线自动开 RNDIS，拔线恢复 `mtp,adb`；v1.7 补 `ENABLE`、支持禁用自退、补看门狗 |
 | `charge-limit-v1.4.zip` | 充电阈值 | v1.4 | 充到 80% 停、掉到 75% 恢复；v1.4 停用/禁用时先放开充电再退出 |
 | `otg-power-v1.5.zip` | OTG 供电 | v1.5 | 开机保持 OTG 供电，检测到 device 模式让位；v1.5 停用/禁用时关 OTG 再退出 |
 | `auto-hotspot-v1.4.zip` | 自动开热点 | v1.4 | 开机 / 插充电器自动开热点；v1.4 停用/禁用时关热点再退出 |
 | `battery-hold-v1.4.zip` | 电量保持 | v1.4 | 假电池 / 直供电机器钉住上报电量；v1.4 停用/禁用时 `battery reset` 再退出 |
 | `usb-dialog-off-v1.0.zip` | USB 用途弹窗拦截 | v1.0 | 插 USB 不再弹“USB 用于”选择框，默认仅充电 |
 | `bt-auto-on-v1.3.zip` | 开机自动开蓝牙 | v1.3 | 开机后蓝牙没起来就自己打开，清掉 MIUI 的“刚关过不许开”节流 |
-| `tv-mode-v1.0.2.zip` | 电视模式（定时启动 App） | v1.0.2 | 每天 18:00–21:30 自动亮屏拉起指定 App，到点停 App + 熄屏；v1.0.2 支持禁用自退 |
+| `tv-mode-v1.0.3.zip` | 电视模式（定时启动 App） | v1.0.3 | 每天 18:00–21:30 自动亮屏拉起指定 App，到点停 App + 熄屏；v1.0.3 支持禁用自退 |
 
 各模块的详细说明、配置项和排错，见 `modules/<模块名>/README.md`。
 
@@ -25,14 +25,14 @@
 | 模块 | tag | 直链 |
 | --- | --- | --- |
 | 开机自启动无线调试 | `adb_wifi-v1.0.1` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/adb_wifi-v1.0.1) |
-| USB RNDIS Auto | `usb-rndis-auto-v1.6` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.6) |
+| USB RNDIS Auto | `usb-rndis-auto-v1.7` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-rndis-auto-v1.7) |
 | 充电阈值 | `charge-limit-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/charge-limit-v1.4) |
 | OTG 供电 | `otg-power-v1.5` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/otg-power-v1.5) |
 | 自动开热点 | `auto-hotspot-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/auto-hotspot-v1.4) |
 | 电量保持 | `battery-hold-v1.4` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/battery-hold-v1.4) |
 | USB 用途弹窗拦截 | `usb-dialog-off-v1.0` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/usb-dialog-off-v1.0) |
 | 开机自动开蓝牙 | `bt-auto-on-v1.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/bt-auto-on-v1.3) |
-| 电视模式 | `tv-mode-v1.0.2` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/tv-mode-v1.0.2) |
+| 电视模式 | `tv-mode-v1.0.3` | [release](https://github.com/sanwenjing/magisk-modules/releases/tag/tv-mode-v1.0.3) |
 
 仓库根目录的 zip 和 release 里挂的是同一份文件，两边都能下。
 
@@ -81,7 +81,7 @@ start adbd
 
 安装：Magisk → 模块 → 从本地安装 → 选 `adb_wifi-1.0.1.zip` → 重启。
 
-## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.6.zip）
+## 模块二：USB RNDIS Auto（usb-rndis-auto-v1.7.zip）
 
 模块 id `usb_rndis_auto`，版本 v1.2（versionCode 3）。v1.2 修了一个重启后 RNDIS 不再自动开启的 bug：旧版只看 `/proc/<pid>` 是否存在来判断守护进程是否在跑，重启后 PID 被复用就会误判，直接退出。
 
@@ -113,14 +113,14 @@ su -c 'sh /data/adb/usb-rndis/ctl.sh status'   # 或 on / off
 ```
 magisk-modules/
 ├── adb_wifi-1.0.1.zip
-├── usb-rndis-auto-v1.6.zip
+├── usb-rndis-auto-v1.7.zip
 ├── charge-limit-v1.4.zip         # 源码在 modules/charge-limit/，打包产物
 ├── otg-power-v1.5.zip
 ├── auto-hotspot-v1.4.zip
 ├── battery-hold-v1.4.zip
 ├── usb-dialog-off-v1.0.zip
 ├── bt-auto-on-v1.3.zip
-├── tv-mode-v1.0.2.zip
+├── tv-mode-v1.0.3.zip
 ├── modules/
 │   ├── _common/
 │   │   └── watchdog.sh.tpl       # 看门狗模板，六个带守护进程的模块共用这一份源码

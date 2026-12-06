@@ -39,7 +39,25 @@ Get-ChildItem $modRoot -Directory | ForEach-Object {
     $needsWatchdog = (Test-Path $svc) -and (Select-String -Path $svc -Pattern '-watchdog\.sh' -Quiet)
     if ($needsWatchdog) {
         if (-not (Test-Path $tpl)) { throw "缺少模板 modules/_common/watchdog.sh.tpl，无法生成 $($_.Name) 的看门狗" }
+
+        # 默认：守护进程名与日志/配置/pid 都按模块目录名推导；
+        # 名字不一致的模块（如 usb-rndis-auto → bin/usb-rndis-watch.sh）在模块目录放 watchdog.env 覆盖
+        $vars = [ordered]@{
+            DAEMON_FILE = "$($_.Name).sh"
+            LOG         = "/data/adb/$($_.Name).log"
+            PIDF        = "/data/adb/$($_.Name).pid"
+            WD_PID      = "/data/adb/$($_.Name).wd.pid"
+            CONF        = "/data/adb/$($_.Name).conf"
+        }
+        $envFile = Join-Path $dir 'watchdog.env'
+        if (Test-Path $envFile) {
+            Get-Content $envFile -Encoding utf8 | ForEach-Object {
+                if ($_ -match '^\s*([A-Za-z0-9_]+)\s*=\s*(.+?)\s*$') { $vars[$matches[1]] = $matches[2] }
+            }
+        }
+
         $text = ([IO.File]::ReadAllText($tpl) -replace "`r`n", "`n").Replace('__NAME__', $_.Name)
+        foreach ($k in $vars.Keys) { $text = $text.Replace("__${k}__", $vars[$k]) }
         $binDir = Join-Path $dir 'bin'
         if (-not (Test-Path $binDir)) { New-Item -ItemType Directory $binDir | Out-Null }
         $out = Join-Path $binDir ("{0}-watchdog.sh" -f $_.Name)

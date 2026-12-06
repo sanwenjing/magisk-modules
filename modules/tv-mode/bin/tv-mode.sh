@@ -113,6 +113,27 @@ set_stayon() {
     svc power stayon "$1" >/dev/null 2>&1
 }
 
+# 停用（Magisk 禁用 / ENABLE=0）：先收尾再退出，别空转
+shutdown() {
+    if [ -f "$MARK" ]; then
+        log "收尾：$1 -> 停 App + 熄屏"
+        stop_app
+        [ "$SLEEP_ON_END" = "1" ] && sleep_screen
+        rm -f "$MARK"
+    else
+        log "收尾：$1 -> 退出（当前不在窗口内，无需停 App）"
+    fi
+    set_stayon false
+    rm -f "$PIDF"
+    exit 0
+}
+
+check_stop() {
+    [ -f "$MDIR/disable" ] && shutdown "模块已在 Magisk 里被禁用（或正在卸载）"
+    [ "$ENABLE" = "0" ] && shutdown "配置 ENABLE=0"
+    return 0
+}
+
 # ---- 状态查询（给 tv-mode.sh status 用）----
 if [ "$1" = "status" ]; then
     echo "== 电视模式 =="
@@ -140,25 +161,7 @@ while true; do
     fi
 
     # 在 Magisk 里被禁用 / 配置 ENABLE=0：收尾后彻底退出（不要空转）
-    if [ -f "$MDIR/disable" ] || [ "$ENABLE" = "0" ]; then
-        if [ -f "$MDIR/disable" ]; then
-            why="模块已在 Magisk 里被禁用（或正在卸载）"
-        else
-            why="配置 ENABLE=0"
-        fi
-        if [ -f "$MARK" ]; then
-            log "收尾：$why -> 停 App + 熄屏"
-            stop_app
-            [ "$SLEEP_ON_END" = "1" ] && sleep_screen
-            set_stayon false
-            rm -f "$MARK"
-        else
-            log "收尾：$why -> 退出（当前不在窗口内，无需停 App）"
-            set_stayon false
-        fi
-        rm -f "$PIDF"
-        exit 0
-    fi
+    check_stop
 
     if in_window; then
         if [ ! -f "$MARK" ]; then

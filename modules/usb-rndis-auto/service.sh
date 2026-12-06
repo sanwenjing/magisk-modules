@@ -35,4 +35,15 @@ else
     nohup sh "$WATCH" >/dev/null 2>&1 &
 fi
 
+# 看门狗：监听进程被杀后自动拉起（它的路径由 watchdog.env 声明）
+WD="$MODDIR/bin/usb-rndis-auto-watchdog.sh"
+if [ -f "$WD" ]; then
+    chmod 0755 "$WD" 2>/dev/null
+    if command -v setsid >/dev/null 2>&1; then
+        setsid sh "$WD" >/dev/null 2>&1 &
+    else
+        nohup sh "$WD" >/dev/null 2>&1 &
+    fi
+fi
+
 exit 0

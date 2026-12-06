@@ -133,3 +133,4 @@ usb-rndis-auto/
 - 在 Magisk 里点禁用（模块目录出现 `disable` 文件）时同样会切回 `mtp,adb` 再退出。
 - 注意：真正“只记录不动作”的开关是 `AUTO_ON=0`；`ENABLE=0` 是连监听进程都不留。
 - 直接卸载会执行 `uninstall.sh`：杀监听进程并 `svc usb setFunctions mtp,adb`。
+- v1.7 起补了看门狗（`bin/usb-rndis-auto-watchdog.sh`，靠 `watchdog.env` 找到真实进程与 pid）：监听进程被杀后 20 秒内自动拉起，实测 kill 后 pid 从 4258 变 8953，配置在继续生效。
