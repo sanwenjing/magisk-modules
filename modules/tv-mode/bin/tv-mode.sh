@@ -9,15 +9,20 @@ LOG=/data/adb/tv-mode.log
 PIDF=/data/adb/tv-mode.pid
 MARK=/data/adb/tv-mode.active
 
-[ -f "$CONF" ] && . "$CONF"
+load_conf() {
+    [ -f "$CONF" ] && . "$CONF"
+    [ -z "$ENABLE" ] && ENABLE=1
+    [ -z "$START" ] && START=18:00
+    [ -z "$END" ] && END=21:30
+    [ -z "$REASSERT" ] && REASSERT=600
+    [ -z "$KEEP_AWAKE" ] && KEEP_AWAKE=1
+    [ -z "$WAKE_ON_ASLEEP" ] && WAKE_ON_ASLEEP=1
+    [ -z "$SLEEP_ON_END" ] && SLEEP_ON_END=1
+    return 0
+}
 
-[ -z "$ENABLE" ] && ENABLE=1
-[ -z "$START" ] && START=18:00
-[ -z "$END" ] && END=21:30
-[ -z "$REASSERT" ] && REASSERT=600
-[ -z "$KEEP_AWAKE" ] && KEEP_AWAKE=1
-[ -z "$WAKE_ON_ASLEEP" ] && WAKE_ON_ASLEEP=1
-[ -z "$SLEEP_ON_END" ] && SLEEP_ON_END=1
+load_conf
+
 INTERVAL=30
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
@@ -124,6 +129,9 @@ log "守护进程启动 pid=$$ 窗口=$START-$END App=$PKG"
 last_fix=0
 
 while true; do
+    # 每轮重读配置，改了 conf 立即生效
+    load_conf
+
     # 开机没完成之前不折腾
     if [ "$(getprop sys.boot_completed)" != "1" ]; then
         sleep 10
