@@ -1,5 +1,6 @@
 #!/system/bin/sh
-# otg-power daemon: turn on OTG VBUS and keep it on.
+# otg-power daemon: enable OTG VBUS and keep it on,
+# but yield to USB device mode (RNDIS / MTP / ADB) when a host is connected.
 
 CONF=/data/adb/otg-power.conf
 LOG=/data/adb/otg-power.log
@@ -7,7 +8,7 @@ PIDF=/data/adb/otg-power.pid
 
 [ -f "$CONF" ] && . "$CONF"
 
-[ -z "$MODE" ]          && MODE=keep
+[ -z "$MODE" ]          && MODE=auto
 [ -z "$INTERVAL" ]      && INTERVAL=30
 [ -z "$STARTUP_DELAY" ] && STARTUP_DELAY=20
 [ -z "$OTG_PATH" ]      && OTG_PATH=auto
@@ -67,16 +68,71 @@ otg_on() {
     esac
 }
 
-otg_on
-log "started, mode=$MODE node=$N"
+otg_off() {
+    case "$N" in
+        *otg/disable) echo 1 > "$N" ;;
+        *)            echo 0 > "$N" ;;
+    esac
+}
+
+# A UDC in "configured" state means the phone is acting as a USB device
+# (RNDIS / MTP / ADB connected to a host). OTG VBUS and device mode are
+# mutually exclusive on one port, so keep our hands off while that is true.
+device_mode() {
+    for f in /sys/class/udc/*/state; do
+        [ -f "$f" ] || continue
+        [ "$(cat "$f" 2>/dev/null)" = "configured" ] && return 0
+    done
+    return 1
+}
 
 if [ "$MODE" = "once" ]; then
-    log "OTG enabled once, done"
+    if device_mode; then
+        log "USB host detected (device mode), skip enabling OTG"
+    else
+        otg_on
+        log "OTG enabled once, node=$N"
+    fi
     rm -f "$PIDF"
     exit 0
 fi
 
+last=""
+
+if [ "$MODE" = "keep" ]; then
+    otg_on
+    log "started, mode=keep node=$N (no device-mode check)"
+    while true; do
+        sleep "$INTERVAL"
+        otg_on 2>/dev/null
+    done
+fi
+
+# MODE=auto (default)
+if device_mode; then
+    otg_off
+    last=dev
+else
+    otg_on
+    last=on
+fi
+log "started, mode=auto node=$N"
+
 while true; do
+    if device_mode; then
+        if [ "$last" != "dev" ]; then
+            otg_off 2>/dev/null
+            log "usb host connected (device mode), OTG released"
+            last=dev
+        fi
+    else
+        if [ "$last" != "on" ]; then
+            otg_on 2>/dev/null
+            log "usb host gone, OTG re-enabled"
+            last=on
+        else
+            otg_on 2>/dev/null
+        fi
+    fi
     sleep "$INTERVAL"
-    otg_on 2>/dev/null
 done

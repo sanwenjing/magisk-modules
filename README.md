@@ -7,8 +7,9 @@
 | `adb_wifi.zip` | 开机自启动无线调试 | 1.0.0 | 开机自动把 adb 切到 TCP 5555 |
 | `usb-rndis-auto-v1.1.zip` | USB RNDIS Auto | v1.1 | 插 USB 线自动开 RNDIS 网络共享，拔线恢复 |
 | `charge-limit-v1.0.zip` | 充电阈值 | v1.0 | 充到 80% 停、掉到 75% 恢复，护电池 |
-| `otg-power-v1.0.zip` | OTG 供电 | v1.0 | 开机打开并保持 OTG 供电，长期带外设 |
+| `otg-power-v1.1.zip` | OTG 供电 | v1.1 | 开机打开并保持 OTG 供电，检测到 device 模式自动让位 |
 | `auto-hotspot-v1.0.zip` | 自动开热点 | v1.0 | 开机 / 插充电器自动开热点，当移动 WiFi |
+| `battery-hold-v1.0.zip` | 电量保持 | v1.0 | 假电池 / 直供电机器，把上报电量钉住，防止掉到 0 关机 |
 
 各模块的详细说明、配置项和排错，见 `modules/<模块名>/README.md`。
 
@@ -66,12 +67,14 @@ magisk-modules/
 ├── adb_wifi.zip                  # 早期模块，只有 zip
 ├── usb-rndis-auto-v1.1.zip       # 早期模块，只有 zip
 ├── charge-limit-v1.0.zip         # 源码在 modules/charge-limit/，打包产物
-├── otg-power-v1.0.zip
+├── otg-power-v1.1.zip
 ├── auto-hotspot-v1.0.zip
+├── battery-hold-v1.0.zip
 ├── modules/
 │   ├── charge-limit/             # module.prop + customize.sh + service.sh + bin/
 │   ├── otg-power/
-│   └── auto-hotspot/
+│   ├── auto-hotspot/
+│   └── battery-hold/
 └── tools/build.ps1               # 把 modules/* 打包成根目录 zip
 ```
 
