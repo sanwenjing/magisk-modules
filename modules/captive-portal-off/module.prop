@@ -1,0 +1,6 @@
+id=captive_portal_off
+name=关闭联网探测
+version=v1.0
+versionCode=1
+author=sanwenjing
+description=连上没有外网的 WiFi（调试设备热点等）时不再弹“仍要使用该网络”、不再被判为无网；配置 /data/adb/captive-portal-off.conf，日志 /data/adb/captive-portal-off.log。
